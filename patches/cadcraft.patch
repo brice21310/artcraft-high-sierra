@@ -159,7 +159,7 @@ index aa5c89a..ce94d61 100644
  cadcraft-engine = { workspace = true }
  cadcraft-ui-egui = { workspace = true }
 diff --git a/apps/cadcraft/src/main.rs b/apps/cadcraft/src/main.rs
-index 8d338ef..b383875 100644
+index 8d338ef..774d787 100644
 --- a/apps/cadcraft/src/main.rs
 +++ b/apps/cadcraft/src/main.rs
 @@ -16,6 +16,16 @@
@@ -200,6 +200,16 @@ index 8d338ef..b383875 100644
      // Before eframe creates the wgpu instance: default Windows to DirectX 12 with FXC (see graphics.rs).
      #[cfg(target_os = "windows")]
      graphics::configure(&mut options, eframe::wgpu::Backends::from_env(), eframe::wgpu::Dx12Compiler::from_env());
+@@ -835,7 +850,8 @@ fn main() -> eframe::Result {
+             if let Some(dir) = &vars.config_dir {
+                 app.enable_autosave(&dir.join("autosave"));
+                 // A nightly build is updated by the Launcher, never by the app's own update check.
+-                if !is_nightly() {
++                // An `opengl` build is made for older Macs: the official update would replace it with one that needs macOS 11.
++                if !is_nightly() && !cfg!(feature = "opengl") {
+                     app.enable_update_check();
+                 }
+                 // Startup LISP (acad.lsp, acaddoc.lsp) is read from `<settings>/support`; the
 diff --git a/packaging/macos/package.sh b/packaging/macos/package.sh
 index 2cf13f2..db199f2 100755
 --- a/packaging/macos/package.sh

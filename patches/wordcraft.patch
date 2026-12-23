@@ -27,7 +27,7 @@ index e56819e..ca291cb 100644
  wordcraft-doc = { workspace = true }
  wordcraft-engine = { workspace = true }
 diff --git a/apps/wordcraft/src/main.rs b/apps/wordcraft/src/main.rs
-index 0c5041f..3d834a7 100644
+index 0c5041f..3c9bbab 100644
 --- a/apps/wordcraft/src/main.rs
 +++ b/apps/wordcraft/src/main.rs
 @@ -14,6 +14,16 @@
@@ -68,6 +68,16 @@ index 0c5041f..3d834a7 100644
      // Before eframe creates the wgpu instance: the backends, power preference, shader compiler and
      // the GPU that drives the screen (#603, #2652, #5199).
      if let eframe::egui_wgpu::WgpuSetup::CreateNew(setup) = &mut options.wgpu_options.wgpu_setup {
+@@ -995,7 +1010,8 @@ fn main() -> eframe::Result {
+             // The Launcher installs Nightly; Help › Check for Updates says so instead.
+             app.use_launcher_updates();
+         } else {
+-            app.set_startup_update_check(true);
++            // An `opengl` build is made for older Macs: the official update would replace it with one that needs macOS 11.
++            app.set_startup_update_check(!cfg!(feature = "opengl"));
+             // After the preferences, so the reason it gives is in the interface language.
+             if updates_unsafe {
+                 app.disable_self_update();
 diff --git a/packaging/macos/package.sh b/packaging/macos/package.sh
 index f878e1d..97be69f 100755
 --- a/packaging/macos/package.sh

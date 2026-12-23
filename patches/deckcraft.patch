@@ -27,7 +27,7 @@ index eb9c517..e843c99 100644
  craft-nightly = { workspace = true }
  deckcraft-engine = { workspace = true }
 diff --git a/apps/deckcraft/src/main.rs b/apps/deckcraft/src/main.rs
-index 5fe6d9f..827c6f4 100644
+index 5fe6d9f..34dfd89 100644
 --- a/apps/deckcraft/src/main.rs
 +++ b/apps/deckcraft/src/main.rs
 @@ -19,6 +19,16 @@
@@ -68,6 +68,16 @@ index 5fe6d9f..827c6f4 100644
      // eframe supplies the display handle when the event loop exists.
      let mut setup = eframe::egui_wgpu::WgpuSetupCreateNew::without_display_handle();
      craft::gpu::configure(&mut setup);
+@@ -478,7 +493,8 @@ fn main() -> eframe::Result {
+             if !nightly && let Location::Dir(dir) = &settings_location {
+                 app.with_agents(agents_link(ctx, dir.clone(), control.port.is_some(), listening.as_ref()));
+             }
+-            if !nightly {
++            // An `opengl` build is made for older Macs: the official update would replace it with one that needs macOS 11.
++            if !nightly && !cfg!(feature = "opengl") {
+                 // Nightly is managed by ArtCraft Launcher: no self-update prompt or stable feed.
+                 app.enable_update_checks();
+             }
 diff --git a/packaging/macos/package.sh b/packaging/macos/package.sh
 index 825353f..5d8da66 100755
 --- a/packaging/macos/package.sh

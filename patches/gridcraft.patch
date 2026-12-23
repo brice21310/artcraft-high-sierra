@@ -27,7 +27,7 @@ index b985a53..105fc4d 100644
  gridcraft-engine = { workspace = true }
  gridcraft-ui-egui = { workspace = true }
 diff --git a/apps/gridcraft/src/main.rs b/apps/gridcraft/src/main.rs
-index 8e85276..a9300ce 100644
+index 8e85276..f7240b9 100644
 --- a/apps/gridcraft/src/main.rs
 +++ b/apps/gridcraft/src/main.rs
 @@ -21,6 +21,16 @@ mod app_dirs;
@@ -56,7 +56,17 @@ index 8e85276..a9300ce 100644
          print::finish_pending_jobs();
          save_prefs(&self.app);
          // A ready update installs once the process has exited. The macOS exit below skips
-@@ -709,8 +719,13 @@ fn main() -> eframe::Result<()> {
+@@ -653,7 +663,8 @@ fn main() -> eframe::Result<()> {
+     }
+     app.after_engine(); // Show warnings from the sample.
+     // Nightly installations are updated by the Launcher.
+-    if !nightly {
++    // An `opengl` build is made for older Macs: the official update would replace it with one that needs macOS 11.
++    if !nightly && !cfg!(feature = "opengl") {
+         app.start_update_check();
+     }
+     // Nightly session health: the record is written before the window exists and finished by
+@@ -709,8 +720,13 @@ fn main() -> eframe::Result<()> {
      }
      let window_builder = viewport.clone();
      let options = eframe::NativeOptions { viewport, ..Default::default() };

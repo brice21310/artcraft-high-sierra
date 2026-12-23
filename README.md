@@ -22,6 +22,9 @@ comme le Mac Pro 2010 : fenêtre dessinée en OpenGL, macOS 10.13 au minimum, pa
 L'application n'est pas certifiée par Apple : au premier lancement, clic droit > Ouvrir.
 Pour revenir au rendu d'origine : `<OUTIL>_RENDERER=wgpu` (VectorCraft : `WGPU_BACKEND=metal`).
 
+Mises à jour : la recherche automatique au démarrage est coupée. Ne pas utiliser « Check for Updates » ni
+les versions du site officiel : elles exigent macOS 11 et remplaceraient celles-ci.
+
 Particularités :
 - CADCraft utilise rfd 0.17 pour ses fenêtres de fichiers : la 0.18 exige macOS 11.
 - CADCraft dessine le plan avec le processeur quand la fenêtre est en OpenGL.

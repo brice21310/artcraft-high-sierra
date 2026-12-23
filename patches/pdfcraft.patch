@@ -15,7 +15,7 @@ index 4e86670..359604b 100644
  # Help ▸ Check for updates (issue #28): one HTTPS request to GitHub, over rustls with the OS's
  # trusted roots. No bundled root list (webpki-roots and webpki-root-certs are CDLA-licensed).
 diff --git a/apps/pdfcraft/src/main.rs b/apps/pdfcraft/src/main.rs
-index 6d1291b..3a50666 100644
+index 6d1291b..b233545 100644
 --- a/apps/pdfcraft/src/main.rs
 +++ b/apps/pdfcraft/src/main.rs
 @@ -530,6 +530,8 @@ fn renderer_choice(value: Option<&str>) -> RendererChoice {
@@ -27,6 +27,16 @@ index 6d1291b..3a50666 100644
          _ => RendererChoice::Auto,
      }
  }
+@@ -806,7 +808,8 @@ fn app_creator<'a>(
+             // winit's focus sends to the whole system (#10340).
+             app.raise_window = window_raise::raiser(window);
+         }
+-        app.set_startup_update_check(!is_nightly());
++        // An `opengl` build is made for older Macs: the official update would replace it with one that needs macOS 11.
++        app.set_startup_update_check(!is_nightly() && !cfg!(feature = "opengl"));
+         app.printer_source = Some(pdfcraft_ui_egui::system_printers());
+         app.two_sided_source = Some(pdfcraft_ui_egui::system_two_sided());
+         app.os_key_store_ids = cfg!(any(target_os = "macos", target_os = "windows"));
 diff --git a/packaging/macos/package.sh b/packaging/macos/package.sh
 index 0063242..a6bd5fd 100755
 --- a/packaging/macos/package.sh
