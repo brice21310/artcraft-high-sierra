@@ -14,7 +14,7 @@ on:
       runner:
         description: 'GitHub machine; the Intel ones are easier to get than macos-15 (Apple silicon)'
         required: true
-        default: 'macos-15-intel'
+        default: 'macos-26-intel'
 
 permissions:
   contents: read
