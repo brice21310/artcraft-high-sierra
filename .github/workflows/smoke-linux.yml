@@ -1,0 +1,68 @@
+# Checks the OpenGL window of the patched apps: builds each one for Linux, opens it on a virtual screen
+# with Mesa's software OpenGL and keeps a picture of it on the `captures` branch.
+name: OpenGL window check
+
+on:
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: 'Apps to check, as a JSON list'
+        required: true
+        # VectorCraft's OpenGL window exists on macOS only.
+        default: '["wordcraft","gridcraft","deckcraft","pdfcraft","loopcraft","cadcraft"]'
+
+permissions:
+  contents: read
+
+jobs:
+  window:
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(inputs.apps) }}
+    name: ${{ matrix.app }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    env:
+      APP: ${{ matrix.app }}
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+    steps:
+      - uses: actions/checkout@v4
+      - name: System packages
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends xvfb imagemagick libgl1-mesa-dri libglx-mesa0 libegl1 \
+            libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev libxkbcommon-x11-0 libxcursor1 libxi6 libxrandr2 \
+            libx11-xcb1 libgtk-3-dev libfontconfig1-dev libclang-dev cmake nasm pkg-config
+      - name: Source and patch
+        run: bash prepare.sh "$APP" "$RUNNER_TEMP/$APP"
+      - name: Build
+        run: cd "$RUNNER_TEMP/$APP" && cargo build --locked -p "$APP" --features "$APP/opengl"
+      - name: Open the window
+        run: |
+          export HOME="$RUNNER_TEMP/home" LIBGL_ALWAYS_SOFTWARE=1 RUST_LOG=info
+          mkdir -p "$HOME" out
+          unset WAYLAND_DISPLAY
+          Xvfb :99 -screen 0 1600x1000x24 +extension GLX & sleep 2
+          export DISPLAY=:99
+          "$RUNNER_TEMP/$APP/target/debug/$APP" >out/"$APP".log 2>&1 & pid=$!
+          sleep 40
+          import -window root out/"$APP".png || true
+          grep -iE 'renderer|opengl|glow|graphics|panick|error' out/"$APP".log | head -30 || true
+          kill -0 "$pid" || { echo "::error::$APP closed by itself"; tail -40 out/"$APP".log; echo closed >out/"$APP".failed; }
+          echo "colours: $(identify -format %k out/"$APP".png)"
+      - name: Keep the picture
+        run: |
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          cp -r out "$RUNNER_TEMP/out"
+          for try in 1 2 3 4 5; do
+            git fetch -q origin captures && git checkout -q -f -B captures FETCH_HEAD || { git checkout -q --orphan captures; git rm -rfq .; }
+            cp "$RUNNER_TEMP/out/"* . && git add "$APP".* && git commit -qm "$APP window"
+            git push -q origin captures && break
+            sleep $((RANDOM % 15 + 3))
+          done
+          test ! -e "$RUNNER_TEMP/out/$APP.failed"
