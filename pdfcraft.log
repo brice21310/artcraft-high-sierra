@@ -1,0 +1,57 @@
+2026-12-23T10:39:30.235Z INFO  [main] pdfcraft: PdfCraft 0.23.1, log file /home/runner/work/_temp/home/.local/share/pdfcraft/logs/pdfcraft.log
+2026-12-23T10:39:30.235Z INFO  [main] pdfcraft::startup: +0 ms: claiming application instance
+2026-12-23T10:39:30.236Z INFO  [main] pdfcraft::startup: +0 ms: reading startup preferences
+2026-12-23T10:39:30.236Z INFO  [main] pdfcraft::startup: +1 ms: initializing OpenGL
+2026-12-23T10:39:30.237Z INFO  [main] eframe: Both the glow and wgpu renderers are available. Using glow.
+2026-12-23T10:39:33.649Z WARN  [main] winit::platform_impl::linux::x11::xdisplay: error setting XSETTINGS; Xft options won't reload automatically
+2026-12-23T10:39:34.068Z INFO  [main] winit::platform_impl::linux::x11::window: Guessed window scale factor: 1.0833333333333333
+2026-12-23T10:39:34.974Z INFO  [?] zbus::connection::handshake::common: write_command; command=Auth(Some(External), Some([49, 48, 48, 49]))
+2026-12-23T10:39:34.974Z INFO  [?] zbus::connection::handshake::common: write_commands; commands=[Auth(Some(External), Some([49, 48, 48, 49]))] extra_bytes=None
+2026-12-23T10:39:34.974Z INFO  [?] tracing::span: read_command;
+2026-12-23T10:39:34.974Z INFO  [?] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-23T10:39:34.990Z INFO  [?] zbus::connection::handshake::common: write_commands; commands=[NegotiateUnixFD, Begin] extra_bytes=Some([108, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 109, 0, 0, 0, 1, 1, 111, 0, 21, 0, 0, 0, 47, 111, 114, 103, 47, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 47, 68, 66, 117, 115, 0, 0, 0, 2, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0, 3, 1, 115, 0, 5, 0, 0, 0, 72, 101, 108, 108, 111, 0, 0, 0, 6, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0])
+2026-12-23T10:39:34.990Z INFO  [?] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-23T10:39:34.990Z INFO  [?] zbus::proxy: {}; task_name="org.a11y.Status proxy caching"
+2026-12-23T10:39:34.991Z WARN  [?] zbus::proxy: Failed to populate properties cache via GetAll: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files. Property change streams will not produce values.
+2026-12-23T10:39:35.042Z INFO  [main] pdfcraft::startup: +4806 ms: renderer ready, installing fonts and runtime
+2026-12-23T10:39:35.043Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_command; command=Auth(Some(External), Some([49, 48, 48, 49]))
+2026-12-23T10:39:35.043Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_commands; commands=[Auth(Some(External), Some([49, 48, 48, 49]))] extra_bytes=None
+2026-12-23T10:39:35.043Z INFO  [desktop-appearance] tracing::span: read_command;
+2026-12-23T10:39:35.043Z INFO  [desktop-appearance] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-23T10:39:35.043Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_commands; commands=[NegotiateUnixFD, Begin] extra_bytes=Some([108, 1, 0, 1, 0, 0, 0, 0, 8, 0, 0, 0, 109, 0, 0, 0, 1, 1, 111, 0, 21, 0, 0, 0, 47, 111, 114, 103, 47, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 47, 68, 66, 117, 115, 0, 0, 0, 2, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0, 3, 1, 115, 0, 5, 0, 0, 0, 72, 101, 108, 108, 111, 0, 0, 0, 6, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0])
+2026-12-23T10:39:35.043Z INFO  [desktop-appearance] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-23T10:39:35.044Z INFO  [main] pdfcraft::startup: +4808 ms: initializing application and recovery
+2026-12-23T10:39:35.045Z INFO  [main] pdfcraft::startup: +4809 ms: applying preferences
+2026-12-23T10:39:35.046Z INFO  [main] pdfcraft: renderer: OpenGL (glow)
+2026-12-23T10:39:35.046Z INFO  [main] pdfcraft::startup: +4810 ms: restoring session and opening requested documents
+2026-12-23T10:39:35.046Z INFO  [main] pdfcraft::startup: +4810 ms: entering UI event loop
+2026-12-23T10:39:35.052Z WARN  [main] craft_ui_contract::runtime::commands::board: the app catalog defines edit.undo, which a linked command set defines: the set's definition is the command's
+2026-12-23T10:39:35.052Z WARN  [main] craft_ui_contract::runtime::commands::board: the app catalog defines edit.redo, which a linked command set defines: the set's definition is the command's
+2026-12-23T10:39:35.052Z WARN  [main] craft_ui_contract::runtime::commands::board: the app catalog defines edit.cut, which a linked command set defines: the set's definition is the command's
+2026-12-23T10:39:35.052Z WARN  [main] craft_ui_contract::runtime::commands::board: the app catalog defines edit.delete, which a linked command set defines: the set's definition is the command's
+2026-12-23T10:39:35.052Z WARN  [main] craft_ui_contract::runtime::commands::board: the app catalog defines edit.select_all, which a linked command set defines: the set's definition is the command's
+2026-12-23T10:39:35.072Z INFO  [file dialog probe] zbus::connection::handshake::common: write_command; command=Auth(Some(External), Some([49, 48, 48, 49]))
+2026-12-23T10:39:35.072Z INFO  [file dialog probe] zbus::connection::handshake::common: write_commands; commands=[Auth(Some(External), Some([49, 48, 48, 49]))] extra_bytes=None
+2026-12-23T10:39:35.072Z INFO  [file dialog probe] tracing::span: read_command;
+2026-12-23T10:39:35.072Z INFO  [file dialog probe] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-23T10:39:35.072Z INFO  [file dialog probe] zbus::connection::handshake::common: write_commands; commands=[NegotiateUnixFD, Begin] extra_bytes=Some([108, 1, 0, 1, 0, 0, 0, 0, 30, 0, 0, 0, 109, 0, 0, 0, 1, 1, 111, 0, 21, 0, 0, 0, 47, 111, 114, 103, 47, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 47, 68, 66, 117, 115, 0, 0, 0, 2, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0, 3, 1, 115, 0, 5, 0, 0, 0, 72, 101, 108, 108, 111, 0, 0, 0, 6, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0])
+2026-12-23T10:39:35.072Z INFO  [file dialog probe] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-23T10:39:35.179Z INFO  [main] pdfcraft::startup: +4943 ms: first UI pass finished
+2026-12-23T10:39:40.077Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_command; command=Auth(Some(External), Some([49, 48, 48, 49]))
+2026-12-23T10:39:40.077Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_commands; commands=[Auth(Some(External), Some([49, 48, 48, 49]))] extra_bytes=None
+2026-12-23T10:39:40.077Z INFO  [desktop-appearance] tracing::span: read_command;
+2026-12-23T10:39:40.077Z INFO  [desktop-appearance] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-23T10:39:40.077Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_commands; commands=[NegotiateUnixFD, Begin] extra_bytes=Some([108, 1, 0, 1, 0, 0, 0, 0, 41, 0, 0, 0, 109, 0, 0, 0, 1, 1, 111, 0, 21, 0, 0, 0, 47, 111, 114, 103, 47, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 47, 68, 66, 117, 115, 0, 0, 0, 2, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0, 3, 1, 115, 0, 5, 0, 0, 0, 72, 101, 108, 108, 111, 0, 0, 0, 6, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0])
+2026-12-23T10:39:40.077Z INFO  [desktop-appearance] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-23T10:39:50.080Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_command; command=Auth(Some(External), Some([49, 48, 48, 49]))
+2026-12-23T10:39:50.080Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_commands; commands=[Auth(Some(External), Some([49, 48, 48, 49]))] extra_bytes=None
+2026-12-23T10:39:50.080Z INFO  [desktop-appearance] tracing::span: read_command;
+2026-12-23T10:39:50.080Z INFO  [desktop-appearance] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-23T10:39:50.080Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_commands; commands=[NegotiateUnixFD, Begin] extra_bytes=Some([108, 1, 0, 1, 0, 0, 0, 0, 72, 0, 0, 0, 109, 0, 0, 0, 1, 1, 111, 0, 21, 0, 0, 0, 47, 111, 114, 103, 47, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 47, 68, 66, 117, 115, 0, 0, 0, 2, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0, 3, 1, 115, 0, 5, 0, 0, 0, 72, 101, 108, 108, 111, 0, 0, 0, 6, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0])
+2026-12-23T10:39:50.080Z INFO  [desktop-appearance] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-23T10:40:10.083Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_command; command=Auth(Some(External), Some([49, 48, 48, 49]))
+2026-12-23T10:40:10.083Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_commands; commands=[Auth(Some(External), Some([49, 48, 48, 49]))] extra_bytes=None
+2026-12-23T10:40:10.083Z INFO  [desktop-appearance] tracing::span: read_command;
+2026-12-23T10:40:10.083Z INFO  [desktop-appearance] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-23T10:40:10.084Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_commands; commands=[NegotiateUnixFD, Begin] extra_bytes=Some([108, 1, 0, 1, 0, 0, 0, 0, 103, 0, 0, 0, 109, 0, 0, 0, 1, 1, 111, 0, 21, 0, 0, 0, 47, 111, 114, 103, 47, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 47, 68, 66, 117, 115, 0, 0, 0, 2, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0, 3, 1, 115, 0, 5, 0, 0, 0, 72, 101, 108, 108, 111, 0, 0, 0, 6, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0])
+2026-12-23T10:40:10.084Z INFO  [desktop-appearance] zbus::connection::handshake::common: read_commands; n_commands=1
