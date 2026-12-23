@@ -11,6 +11,11 @@ on:
         required: true
         default: '["wordcraft","gridcraft","deckcraft","pdfcraft","loopcraft","cadcraft","vectorcraft"]'
 
+      runner:
+        description: 'GitHub machine; the Intel ones are easier to get than macos-15 (Apple silicon)'
+        required: true
+        default: 'macos-15-intel'
+
 permissions:
   contents: read
 
@@ -21,7 +26,7 @@ jobs:
       matrix:
         app: ${{ fromJSON(inputs.apps) }}
     name: ${{ matrix.app }}
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 120
     env:
       APP: ${{ matrix.app }}
@@ -41,6 +46,17 @@ jobs:
           bash packaging/macos/package.sh --legacy
       - name: Check the programs against macOS 10.13
         run: bash check-macho.sh "$RUNNER_TEMP/$APP/target/x86_64-apple-darwin/release" "$APP" "$APP-cli"
+      # Not a test on 10.13, and the machine may have no OpenGL: it reports, it does not block.
+      - name: Open the app
+        continue-on-error: true
+        run: |
+          app="$(ls -d "$RUNNER_TEMP/$APP"/target/macos-package/*.app | head -1)"
+          exe="$app/Contents/MacOS/$(basename "$app" .app)"
+          RUST_LOG=info "$exe" >"$RUNNER_TEMP/open.log" 2>&1 & pid=$!
+          sleep 30
+          if kill -0 "$pid" 2>/dev/null; then state="still open after 30 s"; kill "$pid"; else state="closed by itself"; fi
+          tail -40 "$RUNNER_TEMP/open.log"
+          echo "::notice::$APP $state; $(grep -iE 'renderer|opengl|panick|error' "$RUNNER_TEMP/open.log" | head -6 | cut -c1-300 | tr '\n' '|')"
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.app }}-high-sierra
