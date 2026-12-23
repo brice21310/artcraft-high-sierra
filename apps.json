@@ -1,0 +1,30 @@
+{
+  "wordcraft": {
+    "version": "0.22.0",
+    "commit": "9d469599831ba0904ad88e84164bfd2ddb721cdd"
+  },
+  "gridcraft": {
+    "version": "0.20.0",
+    "commit": "c69c968a3e53e4b52e2030fbda79f2b47fd29e51"
+  },
+  "deckcraft": {
+    "version": "0.20.0",
+    "commit": "e26adcac8c633d4c84476c1c86a93edc62b5c6d6"
+  },
+  "pdfcraft": {
+    "version": "0.23.1",
+    "commit": "edc23bddb63278209e5fb21221f5fc3ceaa9e024"
+  },
+  "loopcraft": {
+    "version": "0.1.1",
+    "commit": "d1c131225b17165751878ffcb8e72d922a8c6c61"
+  },
+  "cadcraft": {
+    "version": "0.22.1",
+    "commit": "bcd20cf9eda41bebc575a52e911d9ee118dfbaca"
+  },
+  "vectorcraft": {
+    "version": "0.25.3",
+    "commit": "e21c2d72dc02187098da60d881415f078abfa80e"
+  }
+}

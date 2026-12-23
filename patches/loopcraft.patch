@@ -1,0 +1,133 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index c6eaab4..6b1fffa 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -2763,6 +2763,7 @@ dependencies = [
+  "egui-wgpu",
+  "egui-winit",
+  "egui_glow",
++ "glow",
+  "glutin",
+  "glutin-winit",
+  "image",
+diff --git a/apps/loopcraft/Cargo.toml b/apps/loopcraft/Cargo.toml
+index 7b38e94..3026912 100644
+--- a/apps/loopcraft/Cargo.toml
++++ b/apps/loopcraft/Cargo.toml
+@@ -8,6 +8,11 @@ license.workspace = true
+ [lints]
+ workspace = true
+ 
++[features]
++# OpenGL (eframe's glow) as the default renderer instead of wgpu, for Macs whose GPU has no Metal
++# (a Mac Pro 2010 on High Sierra). `LOOPCRAFT_RENDERER=wgpu` switches back. See packaging/macos/package.sh --legacy.
++opengl = ["eframe/glow", "loopcraft-ui-egui/opengl"]
++
+ [dependencies]
+ # `automation`: the control channel's flags, token and server (`craft::automation::{args, server}`).
+ # `dialogs`: the platform file service the app's host picks files through.
+diff --git a/apps/loopcraft/src/main.rs b/apps/loopcraft/src/main.rs
+index 479ada0..0ee6368 100644
+--- a/apps/loopcraft/src/main.rs
++++ b/apps/loopcraft/src/main.rs
+@@ -197,6 +197,11 @@ fn main() -> eframe::Result {
+     if let Some(root) = launch.profile.root() {
+         options.persistence_path = Some(root.join("egui-state"));
+     }
++    #[cfg(feature = "opengl")]
++    {
++        options.renderer = opengl_renderer(std::env::var("LOOPCRAFT_RENDERER").ok().as_deref());
++        log::info!("renderer: {:?}", options.renderer);
++    }
+     eframe::run_native(
+         app_title,
+         options,
+@@ -261,3 +266,13 @@ fn main() -> eframe::Result {
+         }),
+     )
+ }
++/// Draws the window with OpenGL (`--features opengl`), which needs no Metal GPU, unless
++/// `LOOPCRAFT_RENDERER=wgpu` asks for wgpu.
++#[cfg(feature = "opengl")]
++fn opengl_renderer(choice: Option<&str>) -> eframe::Renderer {
++    match choice.map(str::trim) {
++        Some(c) if c.eq_ignore_ascii_case("wgpu") => eframe::Renderer::Wgpu,
++        _ => eframe::Renderer::Glow,
++    }
++}
++
+diff --git a/crates/ui-egui/Cargo.toml b/crates/ui-egui/Cargo.toml
+index 27a714b..915d462 100644
+--- a/crates/ui-egui/Cargo.toml
++++ b/crates/ui-egui/Cargo.toml
+@@ -9,6 +9,10 @@ rust-version.workspace = true
+ [lints]
+ workspace = true
+ 
++[features]
++# eframe's OpenGL renderer adds its context to `App::on_exit` (the app's `opengl` feature).
++opengl = ["eframe/glow"]
++
+ [dependencies]
+ # The facade modules the sources reach: the keymap and its egui keys, the control channel, the
+ # timeline and its time, the piano roll, keys and pads (`audio`, whose UI the facade's `ui` turns
+diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
+index 61fcc00..e53a829 100644
+--- a/crates/ui-egui/src/lib.rs
++++ b/crates/ui-egui/src/lib.rs
+@@ -1906,7 +1906,7 @@ impl LoopcraftApp {
+ }
+ 
+ impl eframe::App for LoopcraftApp {
+-    fn on_exit(&mut self) {
++    fn on_exit(&mut self, #[cfg(feature = "opengl")] _gl: Option<&eframe::glow::Context>) {
+         #[cfg(not(target_arch = "wasm32"))]
+         self.updates.start_pending_update();
+         // The window closed mid-take: the recording is still written to disk.
+diff --git a/packaging/macos/package.sh b/packaging/macos/package.sh
+index 813df12..d846c21 100755
+--- a/packaging/macos/package.sh
++++ b/packaging/macos/package.sh
+@@ -19,10 +19,12 @@ HERE="$ROOT/packaging/macos"
+ 
+ ARCH=universal
+ SKIP_BUILD=0
++LEGACY=0 # --legacy: Intel, macOS 10.13 High Sierra or later, window drawn with OpenGL (no Metal needed)
+ while [[ $# -gt 0 ]]; do
+   case "$1" in
+     --arch) ARCH="$2"; shift 2 ;;
+     --skip-build) SKIP_BUILD=1; shift ;;
++    --legacy) LEGACY=1; ARCH=x86_64; shift ;;
+     -h | --help) sed -n '2,16p' "$0"; exit 0 ;;
+     *) echo "unknown argument: $1" >&2; exit 2 ;;
+   esac
+@@ -36,6 +38,12 @@ esac
+ 
+ # Keep in sync with LSMinimumSystemVersion in Info.plist.in.
+ export MACOSX_DEPLOYMENT_TARGET=11.0
++APP_FEATURES=()
++if [[ "$LEGACY" = 1 ]]; then
++  [[ "$ARCH" = x86_64 ]] || { echo "--legacy builds x86_64 only" >&2; exit 2; }
++  export MACOSX_DEPLOYMENT_TARGET=10.13
++  APP_FEATURES=(--features loopcraft/opengl)
++fi
+ IDENTITY="${MACOS_SIGN_IDENTITY:--}"
+ SHORT_VERSION="${VERSION%%-*}"
+ WORK="$CARGO_TARGET_DIR/macos-package"
+@@ -58,7 +66,7 @@ echo "==> LoopCraft $VERSION for macOS ($ARCH), identity: $IDENTITY, notarize: $
+ if [[ "$SKIP_BUILD" = 0 ]]; then
+   args=()
+   for t in "${TARGETS[@]}"; do args+=(--target "$t"); done
+-  (cd "$ROOT" && cargo build --release --locked -p loopcraft -p loopcraft-cli "${args[@]}")
++  (cd "$ROOT" && cargo build --release --locked -p loopcraft -p loopcraft-cli ${APP_FEATURES[@]+"${APP_FEATURES[@]}"} "${args[@]}")
+ fi
+ 
+ rm -rf "$WORK"
+@@ -112,6 +120,7 @@ cp "$WORK/bin/loopcraft" "$APP/Contents/MacOS/LoopCraft"
+ cp "$ROOT/assets/app-icon/loopcraft.icns" "$APP/Contents/Resources/LoopCraft.icns"
+ sed -e "s/@VERSION@/$VERSION/g" -e "s/@SHORT_VERSION@/$SHORT_VERSION/g" \
+   -e "s/@BUILD_SHA@/${LOOPCRAFT_BUILD_SHA:-unknown}/g" \
++  -e "/<key>LSMinimumSystemVersion<\/key>/{n;s/<string>[^<]*</<string>$MACOSX_DEPLOYMENT_TARGET</;}" \
+   "$HERE/Info.plist.in" >"$APP/Contents/Info.plist"
+ plutil -lint "$APP/Contents/Info.plist"
+ printf 'APPL????' >"$APP/Contents/PkgInfo"

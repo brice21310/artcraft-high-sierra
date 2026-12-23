@@ -1,0 +1,117 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 29926aa..f687d5c 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -2962,6 +2962,7 @@ dependencies = [
+  "egui-wgpu",
+  "egui-winit",
+  "egui_glow",
++ "glow",
+  "glutin",
+  "glutin-winit",
+  "image",
+diff --git a/apps/deckcraft/Cargo.toml b/apps/deckcraft/Cargo.toml
+index eb9c517..e843c99 100644
+--- a/apps/deckcraft/Cargo.toml
++++ b/apps/deckcraft/Cargo.toml
+@@ -10,6 +10,11 @@ default-run = "deckcraft"
+ [lints]
+ workspace = true
+ 
++[features]
++# OpenGL (eframe's glow) as the default renderer instead of wgpu, for Macs whose GPU has no Metal
++# (a Mac Pro 2010 on High Sierra). `DECKCRAFT_RENDERER=wgpu` switches back. See packaging/macos/package.sh --legacy.
++opengl = ["eframe/glow"]
++
+ [dependencies]
+ craft-nightly = { workspace = true }
+ deckcraft-engine = { workspace = true }
+diff --git a/apps/deckcraft/src/main.rs b/apps/deckcraft/src/main.rs
+index 5fe6d9f..827c6f4 100644
+--- a/apps/deckcraft/src/main.rs
++++ b/apps/deckcraft/src/main.rs
+@@ -19,6 +19,16 @@
+ mod agent_settings;
+ mod app_dirs;
+ mod audio;
++/// Draws the window with OpenGL (`--features opengl`), which needs no Metal GPU, unless
++/// `DECKCRAFT_RENDERER=wgpu` asks for wgpu.
++#[cfg(feature = "opengl")]
++fn opengl_renderer(choice: Option<&str>) -> eframe::Renderer {
++    match choice.map(str::trim) {
++        Some(c) if c.eq_ignore_ascii_case("wgpu") => eframe::Renderer::Wgpu,
++        _ => eframe::Renderer::Glow,
++    }
++}
++
+ #[cfg(test)]
+ mod build_channel;
+ mod build_flavor;
+@@ -84,7 +94,7 @@ impl eframe::App for App {
+         self.app.ui(ui);
+         self.panels.pump(Some(frame));
+     }
+-    fn on_exit(&mut self) {
++    fn on_exit(&mut self, #[cfg(feature = "opengl")] _gl: Option<&eframe::glow::Context>) {
+         self.app.leave();
+     }
+ }
+@@ -402,6 +412,11 @@ fn main() -> eframe::Result {
+             b.with_x11();
+         }));
+     }
++    #[cfg(feature = "opengl")]
++    {
++        options.renderer = opengl_renderer(std::env::var("DECKCRAFT_RENDERER").ok().as_deref());
++        log::info!("renderer: {:?}", options.renderer);
++    }
+     // eframe supplies the display handle when the event loop exists.
+     let mut setup = eframe::egui_wgpu::WgpuSetupCreateNew::without_display_handle();
+     craft::gpu::configure(&mut setup);
+diff --git a/packaging/macos/package.sh b/packaging/macos/package.sh
+index 825353f..5d8da66 100755
+--- a/packaging/macos/package.sh
++++ b/packaging/macos/package.sh
+@@ -19,10 +19,12 @@ HERE="$ROOT/packaging/macos"
+ 
+ ARCH=universal
+ SKIP_BUILD=0
++LEGACY=0 # --legacy: Intel, macOS 10.13 High Sierra or later, window drawn with OpenGL (no Metal needed)
+ while [[ $# -gt 0 ]]; do
+   case "$1" in
+     --arch) ARCH="$2"; shift 2 ;;
+     --skip-build) SKIP_BUILD=1; shift ;;
++    --legacy) LEGACY=1; ARCH=x86_64; shift ;;
+     -h | --help) sed -n '2,16p' "$0"; exit 0 ;;
+     *) echo "unknown argument: $1" >&2; exit 2 ;;
+   esac
+@@ -36,6 +38,12 @@ esac
+ 
+ # Keep in sync with LSMinimumSystemVersion in Info.plist.in.
+ export MACOSX_DEPLOYMENT_TARGET=11.0
++APP_FEATURES=()
++if [[ "$LEGACY" = 1 ]]; then
++  [[ "$ARCH" = x86_64 ]] || { echo "--legacy builds x86_64 only" >&2; exit 2; }
++  export MACOSX_DEPLOYMENT_TARGET=10.13
++  APP_FEATURES=(--features deckcraft/opengl)
++fi
+ IDENTITY="${MACOS_SIGN_IDENTITY:--}"
+ SHORT_VERSION="${VERSION%%-*}"
+ WORK="$CARGO_TARGET_DIR/macos-package"
+@@ -58,7 +66,7 @@ echo "==> DeckCraft $VERSION for macOS ($ARCH), identity: $IDENTITY, notarize: $
+ if [[ "$SKIP_BUILD" = 0 ]]; then
+   args=()
+   for t in "${TARGETS[@]}"; do args+=(--target "$t"); done
+-  (cd "$ROOT" && cargo build --release --locked -p deckcraft -p deckcraft-cli "${args[@]}")
++  (cd "$ROOT" && cargo build --release --locked -p deckcraft -p deckcraft-cli ${APP_FEATURES[@]+"${APP_FEATURES[@]}"} "${args[@]}")
+ fi
+ 
+ rm -rf "$WORK"
+@@ -140,6 +148,7 @@ cp "$ROOT/assets/app-icon/deckcraft.icns" "$APP/Contents/Resources/DeckCraft.icn
+ copy_docs "$APP/Contents/Resources"
+ sed -e "s/@VERSION@/$VERSION/g" -e "s/@SHORT_VERSION@/$SHORT_VERSION/g" \
+   -e "s/@BUILD_SHA@/${DECKCRAFT_BUILD_SHA:-unknown}/g" \
++  -e "/<key>LSMinimumSystemVersion<\/key>/{n;s/<string>[^<]*</<string>$MACOSX_DEPLOYMENT_TARGET</;}" \
+   "$HERE/Info.plist.in" >"$APP/Contents/Info.plist"
+ plutil -lint "$APP/Contents/Info.plist"
+ printf 'APPL????' >"$APP/Contents/PkgInfo"

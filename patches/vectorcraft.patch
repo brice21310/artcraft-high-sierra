@@ -1,0 +1,113 @@
+diff --git a/apps/vectorcraft/Cargo.toml b/apps/vectorcraft/Cargo.toml
+index 2c0707c..d0ef59f 100644
+--- a/apps/vectorcraft/Cargo.toml
++++ b/apps/vectorcraft/Cargo.toml
+@@ -10,6 +10,9 @@ default-run = "vectorcraft"
+ workspace = true
+ 
+ [features]
++# OpenGL (eframe's glow) as the default renderer instead of wgpu, for Macs whose GPU has no Metal
++# (a Mac Pro 2010 on High Sierra). `VECTORCRAFT_RENDERER=wgpu` switches back. See packaging/macos/package.sh --legacy.
++opengl = []
+ default = ["wgpu", "accessibility"]
+ wgpu = ["eframe/wgpu", "dep:vectorcraft-overlay-gpu", "dep:winsafe"]
+ accessibility = ["eframe/accesskit"]
+diff --git a/apps/vectorcraft/src/gpu.rs b/apps/vectorcraft/src/gpu.rs
+index 9bc8c67..c7b3b58 100644
+--- a/apps/vectorcraft/src/gpu.rs
++++ b/apps/vectorcraft/src/gpu.rs
+@@ -1016,7 +1016,8 @@ pub fn software_start() -> bool {
+ /// app made on it ([`software_start`]), unless `WGPU_BACKEND` or `WGPU_ADAPTER_NAME` names the
+ /// graphics ([`explicit_choice`]).
+ pub fn start_renderer() -> eframe::Renderer {
+-    renderer(uses_fallback(software_start(), explicit_choice()))
++    // An `opengl` build is for Macs without Metal: it starts on the OpenGL renderer straight away.
++    renderer(uses_fallback(software_start() || cfg!(feature = "opengl"), explicit_choice()))
+ }
+ 
+ /// Whether a start draws with the [`FALLBACK`] renderer: one the app made on it (`software`)
+diff --git a/packaging/macos/package.sh b/packaging/macos/package.sh
+index b6942bb..b3598b8 100755
+--- a/packaging/macos/package.sh
++++ b/packaging/macos/package.sh
+@@ -20,10 +20,12 @@ HERE="$ROOT/packaging/macos"
+ 
+ ARCH=universal
+ SKIP_BUILD=0
++LEGACY=0 # --legacy: Intel, macOS 10.13 High Sierra or later, window drawn with OpenGL (no Metal needed)
+ while [[ $# -gt 0 ]]; do
+   case "$1" in
+     --arch) ARCH="$2"; shift 2 ;;
+     --skip-build) SKIP_BUILD=1; shift ;;
++    --legacy) LEGACY=1; ARCH=x86_64; shift ;;
+     -h | --help) sed -n '2,17p' "$0"; exit 0 ;;
+     *) echo "unknown argument: $1" >&2; exit 2 ;;
+   esac
+@@ -37,6 +39,12 @@ esac
+ 
+ # Keep in sync with LSMinimumSystemVersion in Info.plist.in.
+ export MACOSX_DEPLOYMENT_TARGET=11.0
++APP_FEATURES=()
++if [[ "$LEGACY" = 1 ]]; then
++  [[ "$ARCH" = x86_64 ]] || { echo "--legacy builds x86_64 only" >&2; exit 2; }
++  export MACOSX_DEPLOYMENT_TARGET=10.13
++  APP_FEATURES=(--features vectorcraft/opengl)
++fi
+ IDENTITY="${MACOS_SIGN_IDENTITY:--}"
+ SHORT_VERSION="${VERSION%%-*}"
+ WORK="$CARGO_TARGET_DIR/macos-package"
+@@ -56,7 +64,9 @@ fi
+ echo "==> VectorCraft $VERSION for macOS ($ARCH), identity: $IDENTITY, notarize: $NOTARIZE"
+ 
+ # ---- build -------------------------------------------------------------------------------------
+-args=(-p vectorcraft-ql)
++# The Quick Look extensions need macOS 12 (QLPreviewReply, UTType): a legacy build has none.
++args=()
++[[ "$LEGACY" = 1 ]] || args+=(-p vectorcraft-ql)
+ if [[ "$SKIP_BUILD" = 0 ]]; then
+   args+=(-p vectorcraft -p vectorcraft-cli)
+ fi
+@@ -69,7 +79,7 @@ for t in "${TARGETS[@]}"; do
+     rm -f "$dir/vectorcraft-ql-thumbnail" "$dir/vectorcraft-ql-preview"
+   fi
+ done
+-(cd "$ROOT" && cargo build --release --locked "${args[@]}")
++(cd "$ROOT" && cargo build --release --locked ${APP_FEATURES[@]+"${APP_FEATURES[@]}"} "${args[@]}")
+ 
+ rm -rf "$WORK"
+ mkdir -p "$WORK/bin"
+@@ -78,7 +88,9 @@ case "$ARCH" in
+   aarch64)   want_archs="arm64" ;;
+   x86_64)    want_archs="x86_64" ;;
+ esac
+-for bin in vectorcraft vectorcraft-cli vectorcraft-ql-thumbnail vectorcraft-ql-preview; do
++BINS=(vectorcraft vectorcraft-cli)
++[[ "$LEGACY" = 1 ]] || BINS+=(vectorcraft-ql-thumbnail vectorcraft-ql-preview)
++for bin in "${BINS[@]}"; do
+   inputs=()
+   for t in "${TARGETS[@]}"; do inputs+=("$CARGO_TARGET_DIR/$t/release/$bin"); done
+   if [[ "${#inputs[@]}" -eq 1 ]]; then
+@@ -147,6 +159,7 @@ cp "$WORK/bin/vectorcraft-cli" "$APP/Contents/MacOS/vectorcraft-cli"
+ cp "$ROOT/assets/app-icon/vectorcraft.icns" "$APP/Contents/Resources/VectorCraft.icns"
+ sed -e "s/@VERSION@/$VERSION/g" -e "s/@SHORT_VERSION@/$SHORT_VERSION/g" \
+   -e "s/@BUILD_SHA@/${VECTORCRAFT_BUILD_SHA:-unknown}/g" \
++  -e "/<key>LSMinimumSystemVersion<\/key>/{n;s/<string>[^<]*</<string>$MACOSX_DEPLOYMENT_TARGET</;}" \
+   "$HERE/Info.plist.in" >"$APP/Contents/Info.plist"
+ plutil -lint "$APP/Contents/Info.plist"
+ printf 'APPL????' >"$APP/Contents/PkgInfo"
+@@ -156,6 +169,7 @@ copy_docs "$APP/Contents/Resources"
+ write_font_folder "$APP/Contents/Resources/fonts" "$APP/Contents/MacOS/VectorCraft" "$APP/Contents/MacOS/vectorcraft-cli"
+ 
+ # Sign inside-out: nested code first, then the bundle itself (no --deep on the final signature).
++if [[ "$LEGACY" = 0 ]]; then
+ bash "$HERE/quicklook/stage.sh" "$APP" "$WORK/bin" "$VERSION"
+ for name in VectorCraftThumbnail VectorCraftPreview; do
+   appex="$APP/Contents/PlugIns/$name.appex"
+@@ -163,6 +177,7 @@ for name in VectorCraftThumbnail VectorCraftPreview; do
+   sign --options runtime --entitlements "$HERE/quicklook/entitlements.plist" "$appex"
+   codesign --verify --strict --verbose=2 "$appex"
+ done
++fi
+ # The bundled CLI is nested executable code; sign it before sealing the app bundle.
+ sign --options runtime --identifier ai.storyteller.vectorcraft-cli "$APP/Contents/MacOS/vectorcraft-cli"
+ sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/VectorCraft"

@@ -1,0 +1,249 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 68eea60..f0424b1 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -779,8 +779,8 @@ dependencies = [
+  "log",
+  "muda 0.22.1",
+  "objc2-app-kit 0.3.2",
+- "pollster",
+- "rfd 0.18.0",
++ "pollster 1.0.3",
++ "rfd",
+  "ron",
+  "serde",
+  "serde_json",
+@@ -1839,7 +1839,7 @@ dependencies = [
+  "objc2-app-kit 0.3.2",
+  "objc2-core-foundation",
+  "objc2-core-graphics",
+- "rfd 0.17.2",
++ "rfd",
+  "serde",
+  "serde_json",
+  "sha2 0.10.9",
+@@ -2592,6 +2592,7 @@ dependencies = [
+  "egui-wgpu",
+  "egui-winit",
+  "egui_glow",
++ "glow",
+  "glutin",
+  "glutin-winit",
+  "image",
+@@ -2602,7 +2603,7 @@ dependencies = [
+  "objc2-foundation 0.3.2",
+  "parking_lot",
+  "percent-encoding",
+- "pollster",
++ "pollster 1.0.3",
+  "profiling",
+  "raw-window-handle",
+  "ron",
+@@ -2723,7 +2724,7 @@ dependencies = [
+  "kittest",
+  "log",
+  "open",
+- "pollster",
++ "pollster 1.0.3",
+  "serde",
+  "tempfile",
+  "toml",
+@@ -4932,7 +4933,6 @@ dependencies = [
+  "objc2-core-video",
+  "objc2-foundation 0.3.2",
+  "objc2-quartz-core 0.3.2",
+- "objc2-uniform-type-identifiers 0.3.2",
+ ]
+ 
+ [[package]]
+@@ -5329,7 +5329,7 @@ dependencies = [
+  "objc2-link-presentation",
+  "objc2-quartz-core 0.2.2",
+  "objc2-symbols",
+- "objc2-uniform-type-identifiers 0.2.2",
++ "objc2-uniform-type-identifiers",
+  "objc2-user-notifications",
+ ]
+ 
+@@ -5356,16 +5356,6 @@ dependencies = [
+  "objc2-foundation 0.2.2",
+ ]
+ 
+-[[package]]
+-name = "objc2-uniform-type-identifiers"
+-version = "0.3.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "7902ac02859fc1f7045f8b598c63f1ae0cc7efeaa06a9bc9f3d9a3c955974fa4"
+-dependencies = [
+- "objc2 0.6.5",
+- "objc2-foundation 0.3.2",
+-]
+-
+ [[package]]
+ name = "objc2-user-notifications"
+ version = "0.2.2"
+@@ -5799,6 +5789,12 @@ dependencies = [
+  "windows-sys 0.61.2",
+ ]
+ 
++[[package]]
++name = "pollster"
++version = "0.4.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2f3a9f18d041e6d0e102a0a46750538147e5e8992d3b4873aaafee2520b00ce3"
++
+ [[package]]
+ name = "pollster"
+ version = "1.0.3"
+@@ -6193,31 +6189,7 @@ dependencies = [
+  "objc2-core-foundation",
+  "objc2-foundation 0.3.2",
+  "percent-encoding",
+- "raw-window-handle",
+- "wasm-bindgen",
+- "wasm-bindgen-futures",
+- "web-sys",
+- "windows-sys 0.61.2",
+-]
+-
+-[[package]]
+-name = "rfd"
+-version = "0.18.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "c4b9d4857b10297ffb0f64cae711e983a7aeaee561848d56d429d3858bd8ed93"
+-dependencies = [
+- "block2 0.6.2",
+- "dispatch2",
+- "js-sys",
+- "libc",
+- "log",
+- "objc2 0.6.5",
+- "objc2-app-kit 0.3.2",
+- "objc2-core-foundation",
+- "objc2-foundation 0.3.2",
+- "objc2-uniform-type-identifiers 0.3.2",
+- "percent-encoding",
+- "pollster",
++ "pollster 0.4.0",
+  "raw-window-handle",
+  "wasm-bindgen",
+  "wasm-bindgen-futures",
+diff --git a/Cargo.toml b/Cargo.toml
+index 9edf1e6..5356304 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -107,7 +107,8 @@ egui-wgpu = "0.37"
+ web-time = "1.1"
+ # craft-update: app-specific pretend versions apply to startup and manual checks.
+ craft-update = { git = "https://github.com/storytold/craft-libs", version = "=0.1.0", rev = "85856141f16244b6487273426b6b72973bc1225c", features = ["ui"] }
+-rfd = "0.18"
++# 0.17: from 0.18 on rfd links UniformTypeIdentifiers, which macOS 10.13 does not have.
++rfd = "0.17.2"
+ arboard = { version = "3.6", default-features = false }
+ 
+ [workspace.lints.rust]
+diff --git a/apps/cadcraft/Cargo.toml b/apps/cadcraft/Cargo.toml
+index aa5c89a..ce94d61 100644
+--- a/apps/cadcraft/Cargo.toml
++++ b/apps/cadcraft/Cargo.toml
+@@ -11,6 +11,11 @@ default-run = "cadcraft"
+ [lints]
+ workspace = true
+ 
++[features]
++# OpenGL (eframe's glow) as the default renderer instead of wgpu, for Macs whose GPU has no Metal
++# (a Mac Pro 2010 on High Sierra). `CADCRAFT_RENDERER=wgpu` switches back. See packaging/macos/package.sh --legacy.
++opengl = ["eframe/glow"]
++
+ [dependencies]
+ cadcraft-engine = { workspace = true }
+ cadcraft-ui-egui = { workspace = true }
+diff --git a/apps/cadcraft/src/main.rs b/apps/cadcraft/src/main.rs
+index 8d338ef..b383875 100644
+--- a/apps/cadcraft/src/main.rs
++++ b/apps/cadcraft/src/main.rs
+@@ -16,6 +16,16 @@
+ 
+ #[cfg(any(target_os = "macos", test))]
+ mod apple_events;
++/// Draws the window with OpenGL (`--features opengl`), which needs no Metal GPU, unless
++/// `CADCRAFT_RENDERER=wgpu` asks for wgpu.
++#[cfg(feature = "opengl")]
++fn opengl_renderer(choice: Option<&str>) -> eframe::Renderer {
++    match choice.map(str::trim) {
++        Some(c) if c.eq_ignore_ascii_case("wgpu") => eframe::Renderer::Wgpu,
++        _ => eframe::Renderer::Glow,
++    }
++}
++
+ #[cfg(test)]
+ mod build_channel;
+ mod build_flavor;
+@@ -154,7 +164,7 @@ impl eframe::App for App {
+     }
+     /// A normal exit: the workspace is saved, and this run's autosave files are not needed (a
+     /// crash leaves them for recovery).
+-    fn on_exit(&mut self) {
++    fn on_exit(&mut self, #[cfg(feature = "opengl")] _gl: Option<&eframe::glow::Context>) {
+         self.persist_workspace(None);
+         self.cad.cancel_screenshots();
+         self.cad.shutdown_autosave();
+@@ -722,6 +732,11 @@ fn main() -> eframe::Result {
+     if let Some(icon) = app_icon() {
+         options.viewport = options.viewport.with_icon(icon);
+     }
++    #[cfg(feature = "opengl")]
++    {
++        options.renderer = opengl_renderer(std::env::var("CADCRAFT_RENDERER").ok().as_deref());
++        log::info!("renderer: {:?}", options.renderer);
++    }
+     // Before eframe creates the wgpu instance: default Windows to DirectX 12 with FXC (see graphics.rs).
+     #[cfg(target_os = "windows")]
+     graphics::configure(&mut options, eframe::wgpu::Backends::from_env(), eframe::wgpu::Dx12Compiler::from_env());
+diff --git a/packaging/macos/package.sh b/packaging/macos/package.sh
+index 2cf13f2..db199f2 100755
+--- a/packaging/macos/package.sh
++++ b/packaging/macos/package.sh
+@@ -20,10 +20,12 @@ HERE="$ROOT/packaging/macos"
+ 
+ ARCH=universal
+ SKIP_BUILD=0
++LEGACY=0 # --legacy: Intel, macOS 10.13 High Sierra or later, window drawn with OpenGL (no Metal needed)
+ while [[ $# -gt 0 ]]; do
+   case "$1" in
+     --arch) ARCH="$2"; shift 2 ;;
+     --skip-build) SKIP_BUILD=1; shift ;;
++    --legacy) LEGACY=1; ARCH=x86_64; shift ;;
+     -h | --help) sed -n '2,16p' "$0"; exit 0 ;;
+     *) echo "unknown argument: $1" >&2; exit 2 ;;
+   esac
+@@ -37,6 +39,12 @@ esac
+ 
+ # Keep in sync with LSMinimumSystemVersion in Info.plist.in.
+ export MACOSX_DEPLOYMENT_TARGET=11.0
++APP_FEATURES=()
++if [[ "$LEGACY" = 1 ]]; then
++  [[ "$ARCH" = x86_64 ]] || { echo "--legacy builds x86_64 only" >&2; exit 2; }
++  export MACOSX_DEPLOYMENT_TARGET=10.13
++  APP_FEATURES=(--features cadcraft/opengl)
++fi
+ IDENTITY="${MACOS_SIGN_IDENTITY:--}"
+ SHORT_VERSION="${VERSION%%-*}"
+ WORK="$CARGO_TARGET_DIR/macos-package"
+@@ -59,7 +67,7 @@ echo "==> CADCraft $VERSION for macOS ($ARCH), identity: $IDENTITY, notarize: $N
+ if [[ "$SKIP_BUILD" = 0 ]]; then
+   args=()
+   for t in "${TARGETS[@]}"; do args+=(--target "$t"); done
+-  (cd "$ROOT" && cargo build --release --locked -p cadcraft -p cadcraft-cli "${args[@]}")
++  (cd "$ROOT" && cargo build --release --locked -p cadcraft -p cadcraft-cli ${APP_FEATURES[@]+"${APP_FEATURES[@]}"} "${args[@]}")
+ fi
+ 
+ rm -rf "$WORK"
+@@ -143,6 +151,7 @@ cp "$ROOT/LICENSE-MIT" "$ROOT/LICENSE-APACHE" "$ROOT/NOTICE" "$ROOT/ATTRIBUTION.
+ copy_font_licences "$APP/Contents/Resources"
+ sed -e "s/@VERSION@/$VERSION/g" -e "s/@SHORT_VERSION@/$SHORT_VERSION/g" \
+   -e "s/@BUILD_SHA@/${CADCRAFT_BUILD_SHA:-unknown}/g" \
++  -e "/<key>LSMinimumSystemVersion<\/key>/{n;s/<string>[^<]*</<string>$MACOSX_DEPLOYMENT_TARGET</;}" \
+   "$HERE/Info.plist.in" >"$APP/Contents/Info.plist"
+ plutil -lint "$APP/Contents/Info.plist"
+ printf 'APPL????' >"$APP/Contents/PkgInfo"

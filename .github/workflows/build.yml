@@ -1,0 +1,50 @@
+# Builds ArtCraft apps for macOS 10.13 High Sierra on Intel Macs without Metal (OpenGL window).
+# Each job takes the official source at the commit in apps.json, applies patches/<app>.patch and packages it.
+name: High Sierra build
+
+# Manual only: in a private repository macOS minutes use up the GitHub Actions allowance fastest.
+on:
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: 'Apps to build, as a JSON list'
+        required: true
+        default: '["wordcraft","gridcraft","deckcraft","pdfcraft","loopcraft","cadcraft","vectorcraft"]'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(inputs.apps) }}
+    name: ${{ matrix.app }}
+    runs-on: macos-15
+    timeout-minutes: 120
+    env:
+      APP: ${{ matrix.app }}
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Source and patch
+        run: bash prepare.sh "$APP" "$RUNNER_TEMP/$APP"
+      - name: Build and package (x86_64, macOS 10.13, OpenGL)
+        run: |
+          cd "$RUNNER_TEMP/$APP"
+          rustup target add x86_64-apple-darwin
+          rustc --version
+          bash packaging/macos/package.sh --legacy
+      - name: Check the programs against macOS 10.13
+        run: bash check-macho.sh "$RUNNER_TEMP/$APP/target/x86_64-apple-darwin/release" "$APP" "$APP-cli"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.app }}-high-sierra
+          path: ${{ runner.temp }}/${{ matrix.app }}/dist/release/*.dmg
+          if-no-files-found: error
+          retention-days: 90
+          compression-level: 0
