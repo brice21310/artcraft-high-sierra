@@ -23,6 +23,8 @@ jobs:
   build:
     strategy:
       fail-fast: false
+      # Intel runners are scarce: ask for one at a time, so the attempts are spread out.
+      max-parallel: 1
       matrix:
         app: ${{ fromJSON(inputs.apps) }}
     name: ${{ matrix.app }}
