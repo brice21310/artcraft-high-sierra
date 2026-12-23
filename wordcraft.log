@@ -1,0 +1,45 @@
+2026-12-23T10:40:57.734Z INFO  [main] wordcraft: WordCraft 0.22.0 (dev), log file /home/runner/.config/wordcraft/logs/wordcraft.log
+2026-12-23T10:40:57.735Z INFO  [main] wordcraft: renderer: Glow
+2026-12-23T10:40:57.736Z INFO  [main] wordcraft: display: X11; the setting asks for auto
+2026-12-23T10:40:57.736Z INFO  [main] eframe: Both the glow and wgpu renderers are available. Using glow.
+2026-12-23T10:40:58.546Z WARN  [main] winit::platform_impl::linux::x11::xdisplay: error setting XSETTINGS; Xft options won't reload automatically
+2026-12-23T10:40:58.746Z INFO  [main] winit::platform_impl::linux::x11::window: Guessed window scale factor: 1.0833333333333333
+2026-12-23T10:40:59.730Z INFO  [?] zbus::connection::handshake::common: write_command; command=Auth(Some(External), Some([49, 48, 48, 49]))
+2026-12-23T10:40:59.730Z INFO  [?] zbus::connection::handshake::common: write_commands; commands=[Auth(Some(External), Some([49, 48, 48, 49]))] extra_bytes=None
+2026-12-23T10:40:59.730Z INFO  [?] tracing::span: read_command;
+2026-12-23T10:40:59.730Z INFO  [?] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-23T10:40:59.749Z INFO  [?] zbus::connection::handshake::common: write_commands; commands=[NegotiateUnixFD, Begin] extra_bytes=Some([108, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 109, 0, 0, 0, 1, 1, 111, 0, 21, 0, 0, 0, 47, 111, 114, 103, 47, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 47, 68, 66, 117, 115, 0, 0, 0, 2, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0, 3, 1, 115, 0, 5, 0, 0, 0, 72, 101, 108, 108, 111, 0, 0, 0, 6, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0])
+2026-12-23T10:40:59.749Z INFO  [?] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-23T10:40:59.749Z INFO  [?] zbus::proxy: {}; task_name="org.a11y.Status proxy caching"
+2026-12-23T10:40:59.750Z WARN  [?] zbus::proxy: Failed to populate properties cache via GetAll: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files. Property change streams will not produce values.
+2026-12-23T10:40:59.842Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_command; command=Auth(Some(External), Some([49, 48, 48, 49]))
+2026-12-23T10:40:59.842Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_commands; commands=[Auth(Some(External), Some([49, 48, 48, 49]))] extra_bytes=None
+2026-12-23T10:40:59.842Z INFO  [desktop-appearance] tracing::span: read_command;
+2026-12-23T10:40:59.842Z INFO  [desktop-appearance] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-23T10:40:59.843Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_commands; commands=[NegotiateUnixFD, Begin] extra_bytes=Some([108, 1, 0, 1, 0, 0, 0, 0, 8, 0, 0, 0, 109, 0, 0, 0, 1, 1, 111, 0, 21, 0, 0, 0, 47, 111, 114, 103, 47, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 47, 68, 66, 117, 115, 0, 0, 0, 2, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0, 3, 1, 115, 0, 5, 0, 0, 0, 72, 101, 108, 108, 111, 0, 0, 0, 6, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0])
+2026-12-23T10:40:59.843Z INFO  [desktop-appearance] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-23T10:40:59.844Z INFO  [file dialog probe] zbus::connection::handshake::common: write_command; command=Auth(Some(External), Some([49, 48, 48, 49]))
+2026-12-23T10:40:59.844Z INFO  [file dialog probe] zbus::connection::handshake::common: write_commands; commands=[Auth(Some(External), Some([49, 48, 48, 49]))] extra_bytes=None
+2026-12-23T10:40:59.844Z INFO  [file dialog probe] tracing::span: read_command;
+2026-12-23T10:40:59.844Z INFO  [file dialog probe] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-23T10:40:59.844Z INFO  [file dialog probe] zbus::connection::handshake::common: write_commands; commands=[NegotiateUnixFD, Begin] extra_bytes=Some([108, 1, 0, 1, 0, 0, 0, 0, 17, 0, 0, 0, 109, 0, 0, 0, 1, 1, 111, 0, 21, 0, 0, 0, 47, 111, 114, 103, 47, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 47, 68, 66, 117, 115, 0, 0, 0, 2, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0, 3, 1, 115, 0, 5, 0, 0, 0, 72, 101, 108, 108, 111, 0, 0, 0, 6, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0])
+2026-12-23T10:40:59.844Z INFO  [file dialog probe] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-23T10:40:59.869Z WARN  [main] craft_ui_contract::runtime::commands::board: the command ui.quit is in no registered command set: it is an app command with its id as its label
+2026-12-23T10:41:04.878Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_command; command=Auth(Some(External), Some([49, 48, 48, 49]))
+2026-12-23T10:41:04.878Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_commands; commands=[Auth(Some(External), Some([49, 48, 48, 49]))] extra_bytes=None
+2026-12-23T10:41:04.878Z INFO  [desktop-appearance] tracing::span: read_command;
+2026-12-23T10:41:04.878Z INFO  [desktop-appearance] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-23T10:41:04.878Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_commands; commands=[NegotiateUnixFD, Begin] extra_bytes=Some([108, 1, 0, 1, 0, 0, 0, 0, 41, 0, 0, 0, 109, 0, 0, 0, 1, 1, 111, 0, 21, 0, 0, 0, 47, 111, 114, 103, 47, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 47, 68, 66, 117, 115, 0, 0, 0, 2, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0, 3, 1, 115, 0, 5, 0, 0, 0, 72, 101, 108, 108, 111, 0, 0, 0, 6, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0])
+2026-12-23T10:41:04.878Z INFO  [desktop-appearance] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-23T10:41:14.880Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_command; command=Auth(Some(External), Some([49, 48, 48, 49]))
+2026-12-23T10:41:14.880Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_commands; commands=[Auth(Some(External), Some([49, 48, 48, 49]))] extra_bytes=None
+2026-12-23T10:41:14.880Z INFO  [desktop-appearance] tracing::span: read_command;
+2026-12-23T10:41:14.880Z INFO  [desktop-appearance] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-23T10:41:14.880Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_commands; commands=[NegotiateUnixFD, Begin] extra_bytes=Some([108, 1, 0, 1, 0, 0, 0, 0, 72, 0, 0, 0, 109, 0, 0, 0, 1, 1, 111, 0, 21, 0, 0, 0, 47, 111, 114, 103, 47, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 47, 68, 66, 117, 115, 0, 0, 0, 2, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0, 3, 1, 115, 0, 5, 0, 0, 0, 72, 101, 108, 108, 111, 0, 0, 0, 6, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0])
+2026-12-23T10:41:14.880Z INFO  [desktop-appearance] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-23T10:41:34.883Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_command; command=Auth(Some(External), Some([49, 48, 48, 49]))
+2026-12-23T10:41:34.883Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_commands; commands=[Auth(Some(External), Some([49, 48, 48, 49]))] extra_bytes=None
+2026-12-23T10:41:34.883Z INFO  [desktop-appearance] tracing::span: read_command;
+2026-12-23T10:41:34.883Z INFO  [desktop-appearance] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-23T10:41:34.883Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_commands; commands=[NegotiateUnixFD, Begin] extra_bytes=Some([108, 1, 0, 1, 0, 0, 0, 0, 103, 0, 0, 0, 109, 0, 0, 0, 1, 1, 111, 0, 21, 0, 0, 0, 47, 111, 114, 103, 47, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 47, 68, 66, 117, 115, 0, 0, 0, 2, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0, 3, 1, 115, 0, 5, 0, 0, 0, 72, 101, 108, 108, 111, 0, 0, 0, 6, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0])
+2026-12-23T10:41:34.883Z INFO  [desktop-appearance] zbus::connection::handshake::common: read_commands; n_commands=1
