@@ -1,0 +1,45 @@
+# Opens an app that "High Sierra build" already made, without building it again (see open-app.sh).
+name: Open a finished app
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: 'App, as named in apps.json'
+        required: true
+      run:
+        description: 'Number of the build run that holds it'
+        required: true
+      runner:
+        description: 'GitHub machine'
+        required: true
+        default: 'macos-26-intel'
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  open:
+    name: ${{ inputs.app }}
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 20
+    env:
+      APP: ${{ inputs.app }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.app }}-high-sierra
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/dmg
+      - name: Open the app
+        run: |
+          mkdir "$RUNNER_TEMP/disk" "$RUNNER_TEMP/app"
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/disk" "$(ls "$RUNNER_TEMP"/dmg/*.dmg | head -1)"
+          cp -R "$RUNNER_TEMP"/disk/*.app "$RUNNER_TEMP/app/"
+          hdiutil detach "$RUNNER_TEMP/disk"
+          bash open-app.sh "$APP" "$(ls -d "$RUNNER_TEMP"/app/*.app | head -1)"
