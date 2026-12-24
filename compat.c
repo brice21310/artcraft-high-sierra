@@ -48,3 +48,14 @@ void VTRegisterSupplementalVideoDecoderIfAvailable(uint32_t codec) {
 }
 // macOS 10.14, a constant: an older encoder refuses the property, which FilmCraft allows.
 const CFStringRef kVTCompressionPropertyKey_AllowOpenGOP = CFSTR("AllowOpenGOP");
+
+// macOS 10.15: asking to record the screen (the colour picker outside the window). 10.13 needs no permission.
+#define COREGRAPHICS "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics"
+bool CGPreflightScreenCaptureAccess(void) {
+  bool (*real)(void) = system_symbol(COREGRAPHICS, "CGPreflightScreenCaptureAccess");
+  return real ? real() : true;
+}
+bool CGRequestScreenCaptureAccess(void) {
+  bool (*real)(void) = system_symbol(COREGRAPHICS, "CGRequestScreenCaptureAccess");
+  return real ? real() : true;
+}
