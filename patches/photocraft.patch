@@ -1,0 +1,208 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 3521908..abf2eaa 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3370,6 +3370,7 @@ dependencies = [
+  "egui-wgpu",
+  "egui-winit",
+  "egui_glow",
++ "glow",
+  "glutin",
+  "glutin-winit",
+  "image",
+diff --git a/apps/photocraft/Cargo.toml b/apps/photocraft/Cargo.toml
+index 2f0c4ac..50f2e1d 100644
+--- a/apps/photocraft/Cargo.toml
++++ b/apps/photocraft/Cargo.toml
+@@ -8,6 +8,10 @@ description = "PhotoCraft: an open-source, native image editor"
+ build = "build.rs"
+ 
+ [features]
++# The window drawn with OpenGL (eframe's glow) on a Mac whose GPU has no Metal, and the picture composited on
++# the CPU (a Mac Pro 2010 on High Sierra); with Metal, wgpu as usual. `PHOTOCRAFT_RENDERER=opengl|wgpu` decides
++# instead. See packaging/macos/package.sh --legacy.
++opengl = ["eframe/glow", "photocraft-ui-egui/opengl"]
+ # Open HEIC/HEIF photos (the optional craft-heif crate). Not default so distributors choose
+ # it; official builds (CI, packaging/, release) build with `--features heif`.
+ heif = ["photocraft-codecs/heif"]
+diff --git a/apps/photocraft/src/main.rs b/apps/photocraft/src/main.rs
+index 95a6ac8..cd668ec 100644
+--- a/apps/photocraft/src/main.rs
++++ b/apps/photocraft/src/main.rs
+@@ -44,6 +44,8 @@ mod launch_args;
+ mod launch_profile;
+ #[cfg(target_os = "macos")]
+ mod mac_window;
++#[cfg(feature = "opengl")]
++mod opengl;
+ mod process_identity;
+ mod profile_root;
+ // Pure logic is tested on every platform; only Linux runs the check.
+@@ -729,6 +731,10 @@ fn main() -> eframe::Result {
+     #[cfg(target_os = "linux")]
+     gpu_startup::release_on_termination(sentinel.clone(), previous.crashed().cloned());
+     write_start_marker(&sentinel, &plan);
++    #[cfg(feature = "opengl")]
++    {
++        options.renderer = opengl::renderer(safe_gpu || previous.crashed().is_some());
++    }
+     let gpu_note: std::sync::Arc<std::sync::Mutex<Option<String>>> = Default::default();
+     // The adapter's real texture limits (egui asks for 8192 px), so big documents stay on the GPU.
+     let wanted_adapter = gpu_startup::wanted_adapter(std::env::var("PHOTOCRAFT_GPU_ADAPTER").ok().as_deref(), &gpu_startup::gpu_adapter(&prefs.performance));
+diff --git a/apps/photocraft/src/opengl.rs b/apps/photocraft/src/opengl.rs
+new file mode 100644
+index 0000000..db560e8
+--- /dev/null
++++ b/apps/photocraft/src/opengl.rs
+@@ -0,0 +1,50 @@
++//! Which renderer an `opengl` build opens its window with: Metal through wgpu where the Mac has a GPU for it,
++//! OpenGL otherwise.
++
++use eframe::Renderer;
++
++/// `PHOTOCRAFT_RENDERER` decides when it names a renderer. Otherwise OpenGL is for a machine without a hardware GPU
++/// wgpu can use, and for a start that follows one wgpu did not survive (`wgpu_failed`).
++pub fn renderer(wgpu_failed: bool) -> Renderer {
++    let choice = std::env::var("PHOTOCRAFT_RENDERER").ok();
++    let renderer = choose(choice.as_deref(), || !wgpu_failed && std::panic::catch_unwind(has_hardware_gpu).unwrap_or(false));
++    log::info!("renderer: {renderer:?} (wgpu failed before: {wgpu_failed})");
++    renderer
++}
++
++fn choose(choice: Option<&str>, wgpu_works: impl FnOnce() -> bool) -> Renderer {
++    match choice.map(str::trim) {
++        Some(c) if c.eq_ignore_ascii_case("wgpu") => Renderer::Wgpu,
++        Some(c) if c.eq_ignore_ascii_case("opengl") => Renderer::Glow,
++        _ if wgpu_works() => Renderer::Wgpu,
++        _ => Renderer::Glow,
++    }
++}
++
++/// Whether wgpu lists a GPU of the system's own graphics interface (Metal on macOS), leaving out software ones.
++fn has_hardware_gpu() -> bool {
++    use eframe::wgpu;
++    let mut descriptor = wgpu::InstanceDescriptor::new_without_display_handle();
++    descriptor.backends = wgpu::Backends::PRIMARY;
++    let instance = wgpu::Instance::new(descriptor);
++    let list = std::pin::pin!(instance.enumerate_adapters(wgpu::Backends::PRIMARY));
++    // Outside the browser the list is ready at once.
++    let std::task::Poll::Ready(adapters) = list.poll(&mut std::task::Context::from_waker(std::task::Waker::noop())) else { return false };
++    adapters.iter().map(wgpu::Adapter::get_info).any(|gpu| {
++        log::info!("wgpu GPU: {} ({:?}, {:?})", gpu.name, gpu.device_type, gpu.backend);
++        gpu.device_type != wgpu::DeviceType::Cpu
++    })
++}
++
++#[cfg(test)]
++mod tests {
++    use super::{Renderer, choose};
++
++    #[test]
++    fn opengl_is_for_a_machine_wgpu_cannot_draw_on_unless_asked_otherwise() {
++        assert_eq!(choose(None, || false), Renderer::Glow);
++        assert_eq!(choose(None, || true), Renderer::Wgpu);
++        assert_eq!(choose(Some("opengl"), || true), Renderer::Glow);
++        assert_eq!(choose(Some("wgpu"), || false), Renderer::Wgpu);
++    }
++}
+diff --git a/crates/ui-egui/Cargo.toml b/crates/ui-egui/Cargo.toml
+index 91ffada..ffaddff 100644
+--- a/crates/ui-egui/Cargo.toml
++++ b/crates/ui-egui/Cargo.toml
+@@ -8,6 +8,8 @@ license.workspace = true
+ workspace = true
+ 
+ [features]
++# eframe's OpenGL renderer adds its context to `App::on_exit` (the app's `opengl` feature).
++opengl = ["eframe/glow"]
+ # craft's component derives gate their story-suite registrations on a crate's own `suite` feature
+ # (storytold/craft-libs#2363); without one they need craft's test kit in every build. PhotoCraft runs
+ # no craft story suite, so this stays off.
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+index 5fe5202..f117e0f 100644
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -321,7 +321,7 @@ impl PhotocraftApp {
+ }
+ 
+ impl eframe::App for PhotocraftApp {
+-    fn on_exit(&mut self) {
++    fn on_exit(&mut self, #[cfg(feature = "opengl")] _gl: Option<&eframe::glow::Context>) {
+         if let Err(err) = tool_memory::save_on_exit(self) {
+             log::warn!("Preferences: could not save the final tool state: {err}");
+         }
+@@ -468,8 +468,11 @@ pub(crate) fn show_scratch_status(
+ /// The boxed app is what the test harness holds: the 85 KiB app lives in one heap allocation, not in
+ /// every frame between the test and the harness's first pass.
+ impl eframe::App for Box<PhotocraftApp> {
+-    fn on_exit(&mut self) {
+-        (**self).on_exit();
++    fn on_exit(&mut self, #[cfg(feature = "opengl")] gl: Option<&eframe::glow::Context>) {
++        (**self).on_exit(
++            #[cfg(feature = "opengl")]
++            gl,
++        );
+     }
+ 
+     fn save(&mut self, storage: &mut dyn eframe::Storage) {
+diff --git a/crates/ui-egui/src/updates_ui.rs b/crates/ui-egui/src/updates_ui.rs
+index d73d0f1..d170b89 100644
+--- a/crates/ui-egui/src/updates_ui.rs
++++ b/crates/ui-egui/src/updates_ui.rs
+@@ -136,7 +136,8 @@ pub(crate) fn check(_app: &mut PhotocraftApp, _ctx: &egui::Context, _params: Val
+ pub(crate) fn tick(app: &mut PhotocraftApp) {
+     use craft::update::updater::Status;
+     let Some(updater) = app.updates_rt.updater.as_mut() else { return };
+-    if app.session.prefs().general.automatically_check_updates {
++    // An `opengl` build is made for older Macs: the official update would replace it with one that needs macOS 11.
++    if app.session.prefs().general.automatically_check_updates && !cfg!(feature = "opengl") {
+         updater.check_at_start();
+     } else {
+         updater.read_last_update();
+diff --git a/packaging/macos/package.sh b/packaging/macos/package.sh
+index fc2fbad..0913a66 100755
+--- a/packaging/macos/package.sh
++++ b/packaging/macos/package.sh
+@@ -21,10 +21,12 @@ HERE="$ROOT/packaging/macos"
+ 
+ ARCH=universal
+ SKIP_BUILD=0
++LEGACY=0 # --legacy: Intel, macOS 10.13 High Sierra or later, OpenGL window where there is no Metal
+ while [[ $# -gt 0 ]]; do
+   case "$1" in
+     --arch) ARCH="$2"; shift 2 ;;
+     --skip-build) SKIP_BUILD=1; shift ;;
++    --legacy) LEGACY=1; ARCH=x86_64; shift ;;
+     -h | --help) sed -n '2,16p' "$0"; exit 0 ;;
+     *) echo "unknown argument: $1" >&2; exit 2 ;;
+   esac
+@@ -38,6 +40,12 @@ esac
+ 
+ # Keep in sync with LSMinimumSystemVersion in Info.plist.in.
+ export MACOSX_DEPLOYMENT_TARGET=11.0
++APP_FEATURES=()
++if [[ "$LEGACY" = 1 ]]; then
++  [[ "$ARCH" = x86_64 ]] || { echo "--legacy builds x86_64 only" >&2; exit 2; }
++  export MACOSX_DEPLOYMENT_TARGET=10.13
++  APP_FEATURES=(--features photocraft/opengl)
++fi
+ IDENTITY="${MACOS_SIGN_IDENTITY:--}"
+ SHORT_VERSION="${VERSION%%-*}"
+ WORK="$CARGO_TARGET_DIR/macos-package"
+@@ -60,7 +68,7 @@ echo "==> PhotoCraft $VERSION for macOS ($ARCH), identity: $IDENTITY, notarize:
+ if [[ "$SKIP_BUILD" = 0 ]]; then
+   args=()
+   for t in "${TARGETS[@]}"; do args+=(--target "$t"); done
+-  (cd "$ROOT" && cargo build --release --locked -p photocraft -p photocraft-cli --features heif "${args[@]}")
++  (cd "$ROOT" && cargo build --release --locked -p photocraft -p photocraft-cli --features heif ${APP_FEATURES[@]+"${APP_FEATURES[@]}"} "${args[@]}")
+ fi
+ 
+ rm -rf "$WORK"
+@@ -150,6 +158,7 @@ if [[ -n "${CRAFT_FONTS_DIR:-}" ]]; then
+ fi
+ sed -e "s/@VERSION@/$VERSION/g" -e "s/@SHORT_VERSION@/$SHORT_VERSION/g" \
+   -e "s/@BUILD_SHA@/${PHOTOCRAFT_BUILD_SHA:-unknown}/g" \
++  -e "/<key>LSMinimumSystemVersion<\/key>/{n;s/<string>[^<]*</<string>$MACOSX_DEPLOYMENT_TARGET</;}" \
+   "$HERE/Info.plist.in" >"$APP/Contents/Info.plist"
+ plutil -lint "$APP/Contents/Info.plist"
+ printf 'APPL????' >"$APP/Contents/PkgInfo"

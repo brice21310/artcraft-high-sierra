@@ -26,5 +26,13 @@
   "vectorcraft": {
     "version": "0.25.3",
     "commit": "e21c2d72dc02187098da60d881415f078abfa80e"
+  },
+  "photocraft": {
+    "version": "0.24.6",
+    "commit": "ed02f908acb200c0fba72b04058ac4bb8778cb53"
+  },
+  "filmcraft": {
+    "version": "0.21.1",
+    "commit": "323d3456cd12bc3e4134421c413b636dd5064d9b"
   }
 }

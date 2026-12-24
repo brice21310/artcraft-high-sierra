@@ -9,7 +9,7 @@ on:
         description: 'Apps to check, as a JSON list'
         required: true
         # VectorCraft's OpenGL window exists on macOS only.
-        default: '["wordcraft","gridcraft","deckcraft","pdfcraft","loopcraft","cadcraft"]'
+        default: '["wordcraft","gridcraft","deckcraft","pdfcraft","loopcraft","cadcraft","photocraft","filmcraft"]'
 
 permissions:
   contents: read

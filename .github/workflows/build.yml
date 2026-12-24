@@ -9,7 +9,7 @@ on:
       apps:
         description: 'Apps to build, as a JSON list'
         required: true
-        default: '["wordcraft","gridcraft","deckcraft","pdfcraft","loopcraft","cadcraft","vectorcraft"]'
+        default: '["wordcraft","gridcraft","deckcraft","pdfcraft","loopcraft","cadcraft","vectorcraft","photocraft","filmcraft"]'
 
       runner:
         description: 'GitHub machine; the Intel ones are easier to get than macos-15 (Apple silicon)'

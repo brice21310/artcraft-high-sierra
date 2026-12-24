@@ -1,0 +1,192 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 37d22dc..efaf17a 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3574,6 +3574,7 @@ dependencies = [
+  "egui-wgpu",
+  "egui-winit",
+  "egui_glow",
++ "glow",
+  "glutin",
+  "glutin-winit",
+  "image",
+diff --git a/apps/filmcraft/Cargo.toml b/apps/filmcraft/Cargo.toml
+index c12946f..5965d9e 100644
+--- a/apps/filmcraft/Cargo.toml
++++ b/apps/filmcraft/Cargo.toml
+@@ -11,6 +11,10 @@ build = "build.rs"
+ workspace = true
+ 
+ [features]
++# The window drawn with OpenGL (eframe's glow) on a Mac whose GPU has no Metal, and the picture composited on
++# the CPU (a Mac Pro 2010 on High Sierra); with Metal, wgpu as usual. `FILMCRAFT_RENDERER=opengl|wgpu` decides
++# instead. See packaging/macos/package.sh --legacy.
++opengl = ["eframe/glow", "filmcraft-ui-egui/opengl"]
+ # Speech-to-text is on in release builds (G19): the model itself is not bundled, it is
+ # downloaded once after the user confirms (size, source and licence shown).
+ default = ["whisper"]
+diff --git a/apps/filmcraft/src/main.rs b/apps/filmcraft/src/main.rs
+index 1a95e0b..b193575 100644
+--- a/apps/filmcraft/src/main.rs
++++ b/apps/filmcraft/src/main.rs
+@@ -40,6 +40,8 @@ mod dev_icon;
+ mod graphics;
+ mod launch_profile;
+ mod nightly_session;
++#[cfg(feature = "opengl")]
++mod opengl;
+ mod process_identity;
+ mod profile_root;
+ 
+@@ -386,6 +388,10 @@ fn main() -> eframe::Result {
+         if mode == Mode::Default {
+             graphics::enable_nvdec_vulkan(&mut options);
+         }
++        #[cfg(feature = "opengl")]
++        {
++            options.renderer = opengl::renderer(mode != Mode::Default);
++        }
+         let app_created = Arc::new(AtomicBool::new(false));
+         let creator = app_creator(launch.clone(), graphics.clone(), Arc::clone(&app_created), session_notice.clone(), os_requests.clone());
+         let run = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| eframe::run_native(filmcraft_ui_egui::os_window::name(), options, creator)));
+@@ -700,7 +706,8 @@ fn app_creator(
+             // A project opened at launch shows in the editor, whatever page the last session left.
+             app.ui.mode = filmcraft_ui_egui::state::Mode::Edit;
+         }
+-        app.set_startup_update_check(session_notice.is_none());
++        // An `opengl` build is made for older Macs: the official update would replace it with one that needs macOS 11.
++        app.set_startup_update_check(session_notice.is_none() && !cfg!(feature = "opengl"));
+         if let Some(health) = session_notice {
+             // Updated by ArtCraft Launcher, never by the stable updater.
+             app.disable_updates();
+diff --git a/apps/filmcraft/src/opengl.rs b/apps/filmcraft/src/opengl.rs
+new file mode 100644
+index 0000000..5765e38
+--- /dev/null
++++ b/apps/filmcraft/src/opengl.rs
+@@ -0,0 +1,50 @@
++//! Which renderer an `opengl` build opens its window with: Metal through wgpu where the Mac has a GPU for it,
++//! OpenGL otherwise.
++
++use eframe::Renderer;
++
++/// `FILMCRAFT_RENDERER` decides when it names a renderer. Otherwise OpenGL is for a machine without a hardware GPU
++/// wgpu can use, and for a start that follows one wgpu did not survive (`wgpu_failed`).
++pub fn renderer(wgpu_failed: bool) -> Renderer {
++    let choice = std::env::var("FILMCRAFT_RENDERER").ok();
++    let renderer = choose(choice.as_deref(), || !wgpu_failed && std::panic::catch_unwind(has_hardware_gpu).unwrap_or(false));
++    log::info!("renderer: {renderer:?} (wgpu failed before: {wgpu_failed})");
++    renderer
++}
++
++fn choose(choice: Option<&str>, wgpu_works: impl FnOnce() -> bool) -> Renderer {
++    match choice.map(str::trim) {
++        Some(c) if c.eq_ignore_ascii_case("wgpu") => Renderer::Wgpu,
++        Some(c) if c.eq_ignore_ascii_case("opengl") => Renderer::Glow,
++        _ if wgpu_works() => Renderer::Wgpu,
++        _ => Renderer::Glow,
++    }
++}
++
++/// Whether wgpu lists a GPU of the system's own graphics interface (Metal on macOS), leaving out software ones.
++fn has_hardware_gpu() -> bool {
++    use eframe::wgpu;
++    let mut descriptor = wgpu::InstanceDescriptor::new_without_display_handle();
++    descriptor.backends = wgpu::Backends::PRIMARY;
++    let instance = wgpu::Instance::new(descriptor);
++    let list = std::pin::pin!(instance.enumerate_adapters(wgpu::Backends::PRIMARY));
++    // Outside the browser the list is ready at once.
++    let std::task::Poll::Ready(adapters) = list.poll(&mut std::task::Context::from_waker(std::task::Waker::noop())) else { return false };
++    adapters.iter().map(wgpu::Adapter::get_info).any(|gpu| {
++        log::info!("wgpu GPU: {} ({:?}, {:?})", gpu.name, gpu.device_type, gpu.backend);
++        gpu.device_type != wgpu::DeviceType::Cpu
++    })
++}
++
++#[cfg(test)]
++mod tests {
++    use super::{Renderer, choose};
++
++    #[test]
++    fn opengl_is_for_a_machine_wgpu_cannot_draw_on_unless_asked_otherwise() {
++        assert_eq!(choose(None, || false), Renderer::Glow);
++        assert_eq!(choose(None, || true), Renderer::Wgpu);
++        assert_eq!(choose(Some("opengl"), || true), Renderer::Glow);
++        assert_eq!(choose(Some("wgpu"), || false), Renderer::Wgpu);
++    }
++}
+diff --git a/crates/ui-egui/Cargo.toml b/crates/ui-egui/Cargo.toml
+index 64ee55e..a6d0c0a 100644
+--- a/crates/ui-egui/Cargo.toml
++++ b/crates/ui-egui/Cargo.toml
+@@ -9,6 +9,10 @@ rust-version.workspace = true
+ [lints]
+ workspace = true
+ 
++[features]
++# eframe's OpenGL renderer adds its context to `App::on_exit` (the app's `opengl` feature).
++opengl = ["eframe/glow"]
++
+ [dependencies]
+ craft-preview-policy = { workspace = true }
+ # The framework, through its one facade at the workspace's one rev: each feature is a framework
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+index f67ea67..a45b532 100644
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -569,7 +569,7 @@ impl eframe::App for FilmcraftApp {
+ 
+     /// Shut the session down so its recovery journal is flushed or removed, and start an
+     /// update that waits for the exit.
+-    fn on_exit(&mut self) {
++    fn on_exit(&mut self, #[cfg(feature = "opengl")] _gl: Option<&eframe::glow::Context>) {
+         self.cancel_control();
+         self.remember_layout();
+         self.keep_timeline_setup(false, true);
+diff --git a/packaging/macos/package.sh b/packaging/macos/package.sh
+index f37ed13..7f63e11 100755
+--- a/packaging/macos/package.sh
++++ b/packaging/macos/package.sh
+@@ -21,10 +21,12 @@ HERE="$ROOT/packaging/macos"
+ 
+ ARCH=universal
+ SKIP_BUILD=0
++LEGACY=0 # --legacy: Intel, macOS 10.13 High Sierra or later, OpenGL window where there is no Metal
+ while [[ $# -gt 0 ]]; do
+   case "$1" in
+     --arch) ARCH="$2"; shift 2 ;;
+     --skip-build) SKIP_BUILD=1; shift ;;
++    --legacy) LEGACY=1; ARCH=x86_64; shift ;;
+     -h | --help) sed -n '2,16p' "$0"; exit 0 ;;
+     *) echo "unknown argument: $1" >&2; exit 2 ;;
+   esac
+@@ -38,6 +40,12 @@ esac
+ 
+ # Keep in sync with LSMinimumSystemVersion in Info.plist.in.
+ export MACOSX_DEPLOYMENT_TARGET=11.0
++APP_FEATURES=()
++if [[ "$LEGACY" = 1 ]]; then
++  [[ "$ARCH" = x86_64 ]] || { echo "--legacy builds x86_64 only" >&2; exit 2; }
++  export MACOSX_DEPLOYMENT_TARGET=10.13
++  APP_FEATURES=(--features filmcraft/opengl)
++fi
+ IDENTITY="${MACOS_SIGN_IDENTITY:--}"
+ SHORT_VERSION="${VERSION%%-*}"
+ WORK="$CARGO_TARGET_DIR/macos-package"
+@@ -61,7 +69,7 @@ if [[ "$SKIP_BUILD" = 0 ]]; then
+   args=()
+   for t in "${TARGETS[@]}"; do args+=(--target "$t"); done
+   # Official packages include Kokoro natural voices (downloaded on first use). #2318 #3773
+-  (cd "$ROOT" && cargo build --release --locked -p filmcraft -p filmcraft-cli --features filmcraft/neural-voices "${args[@]}")
++  (cd "$ROOT" && cargo build --release --locked -p filmcraft -p filmcraft-cli --features filmcraft/neural-voices ${APP_FEATURES[@]+"${APP_FEATURES[@]}"} "${args[@]}")
+ fi
+ 
+ rm -rf "$WORK"
+@@ -148,6 +156,7 @@ cp "$ROOT/assets/app-icon/filmcraft.icns" "$APP/Contents/Resources/FilmCraft.icn
+ cp "$ROOT/NOTICE" "$APP/Contents/Resources/"
+ sed -e "s/@VERSION@/$VERSION/g" -e "s/@SHORT_VERSION@/$SHORT_VERSION/g" \
+   -e "s/@BUILD_SHA@/${FILMCRAFT_BUILD_SHA:-unknown}/g" \
++  -e "/<key>LSMinimumSystemVersion<\/key>/{n;s/<string>[^<]*</<string>$MACOSX_DEPLOYMENT_TARGET</;}" \
+   "$HERE/Info.plist.in" >"$APP/Contents/Info.plist"
+ plutil -lint "$APP/Contents/Info.plist"
+ printf 'APPL????' >"$APP/Contents/PkgInfo"
