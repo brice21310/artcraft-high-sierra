@@ -1,0 +1,89 @@
+2026-12-24T10:29:32.962Z INFO  [main] filmcraft: FilmCraft 0.21.1 (linux x86_64)
+2026-12-24T10:29:32.963Z INFO  [main] filmcraft: log file /home/runner/work/_temp/home/.local/share/filmcraft/Logs/filmcraft.log
+2026-12-24T10:29:32.963Z INFO  [main] filmcraft_platform: System RAM: 15.6 GiB, configured GOP frame budget: 1536 MB
+2026-12-24T10:29:32.963Z INFO  [main] filmcraft_platform: no VA-API hardware decoding: libva.so.2: libva.so.2: cannot open shared object file: No such file or directory
+2026-12-24T10:29:32.963Z INFO  [main] filmcraft_platform: no NVDEC hardware decoding: no NVIDIA CUDA driver: libcuda.so.1: cannot open shared object file: No such file or directory
+2026-12-24T10:29:32.963Z INFO  [main] filmcraft: hardware decoding: Unavailable("no VA-API driver (libva and a DRM render node) and no NVIDIA driver (NVDEC)")
+2026-12-24T10:29:33.019Z ERROR [main] wgpu_hal::vulkan::instance: GENERAL [Loader Message (0x0)]
+	vkCreateInstance: Found no drivers!
+2026-12-24T10:29:33.019Z ERROR [main] wgpu_hal::vulkan::instance: 	objects: (type: INSTANCE, hndl: 0x564f4071c7a0, name: ?)
+2026-12-24T10:29:33.019Z INFO  [main] filmcraft::opengl: renderer: Glow (wgpu failed before: false)
+2026-12-24T10:29:33.019Z INFO  [main] eframe: Both the glow and wgpu renderers are available. Using glow.
+2026-12-24T10:29:33.020Z WARN  [main] winit::platform_impl::linux::x11::xdisplay: error setting XSETTINGS; Xft options won't reload automatically
+2026-12-24T10:29:33.098Z INFO  [main] winit::platform_impl::linux::x11::window: Guessed window scale factor: 1.0833333333333333
+2026-12-24T10:29:33.209Z INFO  [?] zbus::connection::handshake::common: write_command; command=Auth(Some(External), Some([49, 48, 48, 49]))
+2026-12-24T10:29:33.209Z INFO  [?] zbus::connection::handshake::common: write_commands; commands=[Auth(Some(External), Some([49, 48, 48, 49]))] extra_bytes=None
+2026-12-24T10:29:33.209Z INFO  [?] tracing::span: read_command;
+2026-12-24T10:29:33.209Z INFO  [?] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-24T10:29:33.223Z INFO  [?] zbus::connection::handshake::common: write_commands; commands=[NegotiateUnixFD, Begin] extra_bytes=Some([108, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 109, 0, 0, 0, 1, 1, 111, 0, 21, 0, 0, 0, 47, 111, 114, 103, 47, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 47, 68, 66, 117, 115, 0, 0, 0, 2, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0, 3, 1, 115, 0, 5, 0, 0, 0, 72, 101, 108, 108, 111, 0, 0, 0, 6, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0])
+2026-12-24T10:29:33.223Z INFO  [?] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-24T10:29:33.223Z INFO  [?] zbus::proxy: {}; task_name="org.a11y.Status proxy caching"
+2026-12-24T10:29:33.224Z WARN  [?] zbus::proxy: Failed to populate properties cache via GetAll: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files. Property change streams will not produce values.
+2026-12-24T10:29:33.231Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_command; command=Auth(Some(External), Some([49, 48, 48, 49]))
+2026-12-24T10:29:33.231Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_commands; commands=[Auth(Some(External), Some([49, 48, 48, 49]))] extra_bytes=None
+2026-12-24T10:29:33.231Z INFO  [desktop-appearance] tracing::span: read_command;
+2026-12-24T10:29:33.231Z INFO  [desktop-appearance] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-24T10:29:33.231Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_commands; commands=[NegotiateUnixFD, Begin] extra_bytes=Some([108, 1, 0, 1, 0, 0, 0, 0, 8, 0, 0, 0, 109, 0, 0, 0, 1, 1, 111, 0, 21, 0, 0, 0, 47, 111, 114, 103, 47, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 47, 68, 66, 117, 115, 0, 0, 0, 2, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0, 3, 1, 115, 0, 5, 0, 0, 0, 72, 101, 108, 108, 111, 0, 0, 0, 6, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0])
+2026-12-24T10:29:33.231Z INFO  [desktop-appearance] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-24T10:29:33.233Z INFO  [file dialog probe] zbus::connection::handshake::common: write_command; command=Auth(Some(External), Some([49, 48, 48, 49]))
+2026-12-24T10:29:33.233Z INFO  [file dialog probe] zbus::connection::handshake::common: write_commands; commands=[Auth(Some(External), Some([49, 48, 48, 49]))] extra_bytes=None
+2026-12-24T10:29:33.233Z INFO  [file dialog probe] tracing::span: read_command;
+2026-12-24T10:29:33.233Z INFO  [file dialog probe] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-24T10:29:33.233Z INFO  [file dialog probe] zbus::connection::handshake::common: write_commands; commands=[NegotiateUnixFD, Begin] extra_bytes=Some([108, 1, 0, 1, 0, 0, 0, 0, 30, 0, 0, 0, 109, 0, 0, 0, 1, 1, 111, 0, 21, 0, 0, 0, 47, 111, 114, 103, 47, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 47, 68, 66, 117, 115, 0, 0, 0, 2, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0, 3, 1, 115, 0, 5, 0, 0, 0, 72, 101, 108, 108, 111, 0, 0, 0, 6, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0])
+2026-12-24T10:29:33.233Z INFO  [file dialog probe] zbus::connection::handshake::common: read_commands; n_commands=1
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+2026-12-24T10:29:33.262Z WARN  [main] filmcraft::audio: no audio output device found
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+2026-12-24T10:29:33.276Z WARN  [main] craft_ui_contract::runtime::commands::board: the app catalog defines edit.undo, which a linked command set defines: the set's definition is the command's
+2026-12-24T10:29:33.276Z WARN  [main] craft_ui_contract::runtime::commands::board: the app catalog defines edit.redo, which a linked command set defines: the set's definition is the command's
+2026-12-24T10:29:33.276Z WARN  [main] craft_ui_contract::runtime::commands::board: the app catalog defines edit.cut, which a linked command set defines: the set's definition is the command's
+2026-12-24T10:29:33.276Z WARN  [main] craft_ui_contract::runtime::commands::board: the app catalog defines edit.copy, which a linked command set defines: the set's definition is the command's
+2026-12-24T10:29:33.276Z WARN  [main] craft_ui_contract::runtime::commands::board: the app catalog defines edit.paste, which a linked command set defines: the set's definition is the command's
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+2026-12-24T10:29:38.259Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_command; command=Auth(Some(External), Some([49, 48, 48, 49]))
+2026-12-24T10:29:38.259Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_commands; commands=[Auth(Some(External), Some([49, 48, 48, 49]))] extra_bytes=None
+2026-12-24T10:29:38.259Z INFO  [desktop-appearance] tracing::span: read_command;
+2026-12-24T10:29:38.259Z INFO  [desktop-appearance] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-24T10:29:38.259Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_commands; commands=[NegotiateUnixFD, Begin] extra_bytes=Some([108, 1, 0, 1, 0, 0, 0, 0, 41, 0, 0, 0, 109, 0, 0, 0, 1, 1, 111, 0, 21, 0, 0, 0, 47, 111, 114, 103, 47, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 47, 68, 66, 117, 115, 0, 0, 0, 2, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0, 3, 1, 115, 0, 5, 0, 0, 0, 72, 101, 108, 108, 111, 0, 0, 0, 6, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0])
+2026-12-24T10:29:38.259Z INFO  [desktop-appearance] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-24T10:29:48.261Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_command; command=Auth(Some(External), Some([49, 48, 48, 49]))
+2026-12-24T10:29:48.261Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_commands; commands=[Auth(Some(External), Some([49, 48, 48, 49]))] extra_bytes=None
+2026-12-24T10:29:48.261Z INFO  [desktop-appearance] tracing::span: read_command;
+2026-12-24T10:29:48.261Z INFO  [desktop-appearance] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-24T10:29:48.262Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_commands; commands=[NegotiateUnixFD, Begin] extra_bytes=Some([108, 1, 0, 1, 0, 0, 0, 0, 72, 0, 0, 0, 109, 0, 0, 0, 1, 1, 111, 0, 21, 0, 0, 0, 47, 111, 114, 103, 47, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 47, 68, 66, 117, 115, 0, 0, 0, 2, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0, 3, 1, 115, 0, 5, 0, 0, 0, 72, 101, 108, 108, 111, 0, 0, 0, 6, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0])
+2026-12-24T10:29:48.262Z INFO  [desktop-appearance] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-24T10:30:08.264Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_command; command=Auth(Some(External), Some([49, 48, 48, 49]))
+2026-12-24T10:30:08.264Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_commands; commands=[Auth(Some(External), Some([49, 48, 48, 49]))] extra_bytes=None
+2026-12-24T10:30:08.264Z INFO  [desktop-appearance] tracing::span: read_command;
+2026-12-24T10:30:08.264Z INFO  [desktop-appearance] zbus::connection::handshake::common: read_commands; n_commands=1
+2026-12-24T10:30:08.264Z INFO  [desktop-appearance] zbus::connection::handshake::common: write_commands; commands=[NegotiateUnixFD, Begin] extra_bytes=Some([108, 1, 0, 1, 0, 0, 0, 0, 103, 0, 0, 0, 109, 0, 0, 0, 1, 1, 111, 0, 21, 0, 0, 0, 47, 111, 114, 103, 47, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 47, 68, 66, 117, 115, 0, 0, 0, 2, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0, 3, 1, 115, 0, 5, 0, 0, 0, 72, 101, 108, 108, 111, 0, 0, 0, 6, 1, 115, 0, 20, 0, 0, 0, 111, 114, 103, 46, 102, 114, 101, 101, 100, 101, 115, 107, 116, 111, 112, 46, 68, 66, 117, 115, 0, 0, 0, 0])
+2026-12-24T10:30:08.264Z INFO  [desktop-appearance] zbus::connection::handshake::common: read_commands; n_commands=1
