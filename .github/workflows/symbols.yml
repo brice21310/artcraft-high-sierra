@@ -35,4 +35,7 @@ jobs:
           find out -path '*Contents/MacOS/*' -type f | while read -r bin; do
             echo "=== $bin"
             llvm-nm -u -m "$bin" | sed 's/^ *//' | sort -u
+            # Bound at launch: a missing one stops the app. Bound lazily: only when it is called.
+            llvm-objdump --macho --bind "$bin" | awk 'NR>4 {print "at-launch", $(NF-1), $NF}' | sort -u
+            llvm-objdump --macho --lazy-bind "$bin" | awk 'NR>4 {print "lazy", $(NF-1), $NF}' | sort -u
           done
