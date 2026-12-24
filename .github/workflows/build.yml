@@ -29,11 +29,13 @@ jobs:
         app: ${{ fromJSON(inputs.apps) }}
     name: ${{ matrix.app }}
     runs-on: ${{ inputs.runner }}
-    timeout-minutes: 120
+    timeout-minutes: 240
     env:
       APP: ${{ matrix.app }}
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: 0
+      # WordCraft was still in its last step, thin LTO across all crates, after two hours: keep LTO inside each crate.
+      CARGO_PROFILE_RELEASE_LTO: 'false'
     steps:
       - uses: actions/checkout@v4
         with:
