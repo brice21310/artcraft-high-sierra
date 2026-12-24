@@ -1,0 +1,38 @@
+# Lists the system functions and constants the finished apps need, from their .dmg, on a Linux machine:
+# one that is newer than macOS 10.13 and not weak would stop the app there.
+name: System symbols
+
+on:
+  workflow_dispatch:
+    inputs:
+      builds:
+        description: 'JSON list of {"app","run"}: the app and the run that built it'
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  symbols:
+    strategy:
+      fail-fast: false
+      matrix:
+        build: ${{ fromJSON(inputs.builds) }}
+    name: ${{ matrix.build.app }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.build.app }}-high-sierra
+          run-id: ${{ matrix.build.run }}
+          github-token: ${{ github.token }}
+          path: dmg
+      - name: Symbols
+        run: |
+          sudo apt-get install -yq llvm p7zip-full >/dev/null
+          7z x -oout dmg/*.dmg >/dev/null || true
+          find out -path '*Contents/MacOS/*' -type f | while read -r bin; do
+            echo "=== $bin"
+            llvm-nm -u -m "$bin" | sed 's/^ *//' | sort -u
+          done
