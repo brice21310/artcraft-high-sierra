@@ -47,6 +47,9 @@ jobs:
           cd "$RUNNER_TEMP/$APP"
           rustup target add x86_64-apple-darwin
           rustc --version
+          # compat.c: what macOS 10.13 lacks (see the file). With --target, RUSTFLAGS reach the programs, not the build scripts.
+          clang -c -O2 -arch x86_64 -mmacosx-version-min=10.13 "$GITHUB_WORKSPACE/compat.c" -o "$RUNNER_TEMP/compat.o"
+          export RUSTFLAGS="-Clink-arg=$RUNNER_TEMP/compat.o -Clink-arg=-framework -Clink-arg=Security -Clink-arg=-framework -Clink-arg=CoreFoundation"
           bash packaging/macos/package.sh --legacy
       - name: Check the programs against macOS 10.13
         run: bash check-macho.sh "$RUNNER_TEMP/$APP/target/x86_64-apple-darwin/release" "$APP" "$APP-cli"
